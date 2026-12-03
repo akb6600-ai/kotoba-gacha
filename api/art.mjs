@@ -22,6 +22,35 @@ function sameSecret(a, b) {
 
 }
 
+const otherDogs=['Shiba Inu','Welsh Corgi','Toy Poodle','Golden Retriever','Dachshund','Beagle',
+  'Siberian Husky','Dalmatian','Labrador Retriever','Pomeranian','French Bulldog'];
+const otherAnimals=['a small bird','a squirrel','a hedgehog','a fox','a hamster'];
+function drawCompanion(random=Math.random){
+  const roll=Math.floor(random()*100);
+  if(roll<30)return 'a Chihuahua';
+  if(roll<55)return 'a rabbit';
+  if(roll<75)return 'a cat';
+  const pool=roll<90?otherDogs:otherAnimals;
+  const selected=pool[Math.floor(random()*pool.length)];
+  return roll<90?'a '+selected+' dog':selected;
+}
+
+const knownCompanions = new Set([
+  'a Chihuahua', 'a rabbit', 'a cat', ...otherDogs.map(breed => 'a ' + breed + ' dog'), ...otherAnimals
+]);
+const clientCompanionMarker = '\nCompanion direction: Add only ';
+const legacyCompanionMarker = '\nAnimal direction (instead of optional default companions): Include ';
+
+function sceneAndCompanion(text) {
+  const index = text.lastIndexOf(clientCompanionMarker);
+  if (index > 0) {
+    const candidate = text.slice(index + clientCompanionMarker.length).split(' unless it clashes with the scene.')[0];
+    if (knownCompanions.has(candidate)) return { scene: text.slice(0, index), animal: candidate };
+  }
+  const legacy = text.lastIndexOf(legacyCompanionMarker);
+  return { scene: legacy > 0 ? text.slice(0, legacy) : text, animal: drawCompanion() };
+}
+
 export default {
 
   async fetch(request) {
@@ -56,6 +85,8 @@ export default {
 
       return reply(400, { error: '先にガチャを回してください' });
 
+    const { scene, animal } = sceneAndCompanion(text);
+
     const quality = body.quality === 'medium' ? 'medium' : 'low';
 
     const prompt =
@@ -66,9 +97,13 @@ export default {
         ? 'Use vivid, rich, saturated colors with strong contrast and bold, clean, clearly defined manga outlines. Give characters lively expressions, dynamic poses, and distinct colorful clothing. Make the composition bright, punchy, crisp, and immediately readable, with solid color fills and confident shading. Avoid washed-out colors, pale pastels, watercolor washes, faded or hazy looks, excessive white overlays, and photorealism. '
         : 'Expressive people, warm colors, crisp clean linework, and carefully rendered details. ') +
 
-      'Dogs and cats may appear naturally. When a Chihuahua appears, portray it as an irresistibly cute, small, friendly companion with a rounded expressive face, large sparkling gentle eyes, a tiny black nose, soft fluffy fur, neat petite ears, and a cheerful endearing expression; keep natural Chihuahua anatomy and avoid fierce, distorted, or scary features. ' +
-
-      'No captions, logos, watermarks, or readable text. Scene: ' + text;
+      'Scene: ' + scene + '\n' +
+      'Keep the main subject, action, and outcome, as well as any animals explicitly named, except turtles. Do not depict turtles. ' +
+      'If it fits naturally, add only ' + animal + ' as a supporting character. Do not duplicate a named animal or add another mascot. ' +
+      'Match the animal’s expression, gaze, and body language to the action and punchline, instead of using a default smile. ' +
+      'For a sudden mishap, it can flinch or peer at what happened. For a fun moment, it can look delighted. Keep the animal in a supporting role. ' +
+      'If a Chihuahua appears, make it small and endearing with a rounded expressive face and natural anatomy. ' +
+      'No captions, logos, watermarks, or readable text.';
 
     const response = await fetch(
 
