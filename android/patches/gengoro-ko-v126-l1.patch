@@ -1,0 +1,222 @@
+diff --git a/TEST-NOTES-JA.md b/TEST-NOTES-JA.md
+index 02f35e2..8205b08 100644
+--- a/TEST-NOTES-JA.md
++++ b/TEST-NOTES-JA.md
+@@ -30,3 +30,8 @@ v1.15の署名済みPixelテスト版とは別。v1.16はソースであり、
+ 
+ ## v1.25
+ - 11円モードの絵だけ、オチを一つに絞り、原因と結果が一目で分かる決定的瞬間を写す。場面に合うなら大きな反応と真顔の対比で笑いを出す。写真調・待ち演出・2円モードは変更なし。
++
++## v1.26
++- L1は通信前の入力エラー。11円モードには、2円用の絵の合言葉や普通のプレビューURLではなく、指定のVercelプレビュー用の共有リンク全体が必要。
++- 共有時の案内が付いたテキストとAndroidのURI形式に対応。11円ボタンを押した時点でも通信前に再確認し、L1を貼り付けボタンの直下に表示。貼り付け失敗で現在のリンクや生成済みの絵を消さない。
++- 許可先・認証・サーバー・画像生成処理は維持。共有リンクやAPIキーをソースまたはAPKに同梱しない。
+diff --git a/app/build.gradle b/app/build.gradle
+index 088499e..eb72afa 100644
+--- a/app/build.gradle
++++ b/app/build.gradle
+@@ -6,7 +6,7 @@ android {
+         applicationId 'jp.gengoro.ko.formal'
+         minSdk 24
+         targetSdk 34
+-        versionCode 35
+-        versionName '1.25'
++        versionCode 36
++        versionName '1.26'
+     }
+ }
+diff --git a/app/src/main/assets/index.html b/app/src/main/assets/index.html
+index cda4b16..b76bc18 100644
+--- a/app/src/main/assets/index.html
++++ b/app/src/main/assets/index.html
+@@ -51,7 +51,7 @@ button.primary:disabled{opacity:1;color:#192333}
+ #art-panel [hidden]{display:none!important}
+ </style></head>
+ <body><main>
+-<header><h1>言語郎™</h1><small>한국어 테스트 1.25 · 확정 문구 270개</small></header>
++<header><h1>言語郎™</h1><small>한국어 테스트 1.26 · 확정 문구 270개</small></header>
+ <button class="primary" type="button" id="roll">🎲 문장 뽑기</button>
+ <section class="result" aria-labelledby="result-title"><h2 id="result-title">완성 문장</h2><div id="ticker"><p id="sentence" aria-live="polite"></p></div><p id="translation" lang="ja" hidden></p></section>
+ <div class="controls" id="result-controls" hidden><button class="secondary" type="button" id="listen">🔊 다시 듣기</button><button class="secondary" type="button" id="translate" aria-pressed="false" lang="ja">日本語訳</button></div>
+@@ -62,6 +62,7 @@ button.primary:disabled{opacity:1;color:#192333}
+ <label for="art-code">AI 그림용 암호</label><input id="art-code" type="password" autocomplete="off" maxlength="256">
+ <label for="art-test-link">고화질 테스트 링크 (11엔 모드 전용)</label><input id="art-test-link" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="512">
+ <button type="button" class="secondary" id="art-paste-preview" lang="ja">テストリンクを貼る</button>
++<p id="art-preview-status" role="status" aria-live="polite" hidden></p>
+ <div class="controls art-styles"><button type="button" class="secondary" id="art-generate">만화풍으로 그리기<small>기본 · 약 69만 화소</small></button><button type="button" class="primary" id="art-generate-realistic">사실적인 그림 그리기<small>11엔 모드 · 약 300만 화소</small></button></div>
+ <label><input id="art-example" type="checkbox"> 소방차 예문으로 시험하기</label>
+ <figure id="art-wait" hidden>
+@@ -410,8 +411,8 @@ const ART_WAIT_TEASER='자, 어떤 그림이 나올까요?';
+ let artWaitTimer=null;
+ let artCounter=0, artRequest=null, artResult=null, artSaving=false;
+ const artMessages={
+-  testlink:'테스트 링크 전체를 붙여 넣어 주세요. (L1)',
+-  testauth:'테스트 서버 접속을 확인하지 못했어요. (L2)',
++  testlink:'11엔 전용 공유 링크 전체를 복사한 뒤 「テストリンクを貼る」를 눌러 주세요. 그림용 암호와는 달라요. (L1)',
++  testauth:'테스트 서버에 접속하지 못했어요. 공유 링크가 만료되었는지 확인해 주세요. (L2)',
+   testpost:'서버에는 연결됐지만 그림 요청이 거절됐어요. (L3)',
+   auth:'암호가 맞지 않아요.', limit:'요청이 많아요. 잠시 뒤에 다시 시도해 주세요.',
+   safety:'이 문장으로는 그림을 만들 수 없어요. 다른 문장을 뽑아 주세요.',
+@@ -422,6 +423,11 @@ const artMessages={
+   server:'그림 서비스에 연결하지 못했어요. 잠시 뒤에 다시 시도해 주세요.'
+ };
+ const artFeedback=message=>{el('art-status').textContent=message};
++function artPreviewFeedback(message){
++  const status=el('art-preview-status');
++  status.textContent=message;
++  status.hidden=!message;
++}
+ const activeArtText=()=>el('art-example').checked?fireExample:sentence(1);
+ const otherDogs=['Shiba Inu','Welsh Corgi','Toy Poodle','Golden Retriever','Dachshund','Beagle',
+   'Siberian Husky','Dalmatian','Labrador Retriever','Pomeranian','French Bulldog'];
+@@ -515,8 +521,14 @@ function syncArt(){
+ function startArt(mode){
+   if(artRequest||activeRoll||!hasDrawn||el('plan').value!=='creators'||typeof native?.startComic!=='function')return;
+   const field=el(mode==='realistic'?'art-test-link':'art-code');
+-  const code=field.value.trim();
+-  if(!code){artFeedback(mode==='realistic'?'고화질 테스트 링크를 붙여 넣어 주세요.':'일본어판에서 쓰는 그림용 암호를 입력해 주세요.');field.focus();return}
++  let code=field.value.trim();
++  if(mode==='realistic'){
++    code=native.checkPreviewLink(code);
++    if(!code){artPreviewFeedback(artMessages.testlink);return}
++    field.value=code;
++    artPreviewFeedback('');
++  }
++  if(!code){artFeedback('일본어판에서 쓰는 그림용 암호를 입력해 주세요.');field.focus();return}
+   clearArt();
+   const token='g'+(++artCounter), text=activeArtText();
+   const example=el('art-example').checked;
+@@ -532,9 +544,10 @@ function startArt(mode){
+ el('art-generate').onclick=()=>startArt('cartoon');
+ el('art-generate-realistic').onclick=()=>startArt('realistic');
+ el('art-paste-preview').onclick=()=>native?.pastePreviewLink?.();
++el('art-test-link').oninput=()=>artPreviewFeedback('');
+ window.comicPaste=(_,link)=>{
+-  if(link){el('art-test-link').value=link;artFeedback('테스트 링크를 넣었어요.');}
+-  else artFeedback('테스트 링크 전체를 먼저 복사해 주세요. (L1)');
++  if(link){el('art-test-link').value=link;artPreviewFeedback('11엔 테스트 링크를 넣었어요.');}
++  else artPreviewFeedback(artMessages.testlink);
+ };
+ window.comicConnected=(token)=>{
+   if(artRequest?.token!==token||artRequest.connected)return;
+diff --git a/app/src/main/java/jp/gengoro/ko/test/ComicClient.java b/app/src/main/java/jp/gengoro/ko/test/ComicClient.java
+index 6e91747..81adb59 100644
+--- a/app/src/main/java/jp/gengoro/ko/test/ComicClient.java
++++ b/app/src/main/java/jp/gengoro/ko/test/ComicClient.java
+@@ -26,6 +26,22 @@ final class ComicClient {
+         } catch (Exception ignored) {}
+         throw new Failure("testlink");
+     }
++
++    // Android may put a shared URL in text (sometimes with a title) or in a URI item.
++    // Extract only one unambiguous link to this exact deployment and revalidate it.
++    static String previewLink(CharSequence input) {
++        if (input == null || input.length() > 4096) return "";
++        String found = "";
++        for (String part : input.toString().split("[\\s\\p{Z}\\uFEFF<>\"'()\\[\\]「」『』【】（）]+")) {
++            if (!part.startsWith(PREVIEW)) continue;
++            try {
++                String link = PREVIEW + "/?" + previewQuery(part);
++                if (!found.isEmpty() && !found.equals(link)) return "";
++                found = link;
++            } catch (Failure ignored) {}
++        }
++        return found;
++    }
+     static final int MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+     static final class Failure extends IOException {
+         final String reason;
+diff --git a/app/src/main/java/jp/gengoro/ko/test/MainActivity.java b/app/src/main/java/jp/gengoro/ko/test/MainActivity.java
+index 1ff5f01..97de852 100644
+--- a/app/src/main/java/jp/gengoro/ko/test/MainActivity.java
++++ b/app/src/main/java/jp/gengoro/ko/test/MainActivity.java
+@@ -301,6 +301,10 @@ public final class MainActivity extends Activity {
+     }
+ 
+     private final class Bridge {
++        @JavascriptInterface public String checkPreviewLink(String value) {
++            return ComicClient.previewLink(value);
++        }
++
+         @JavascriptInterface public void pastePreviewLink() {
+             webSafe(() -> {
+                 String value = "";
+@@ -308,13 +312,12 @@ public final class MainActivity extends Activity {
+                     android.content.ClipboardManager c = (android.content.ClipboardManager)
+                         getSystemService(CLIPBOARD_SERVICE);
+                     android.content.ClipData data = c == null ? null : c.getPrimaryClip();
+-                    if (data != null && data.getItemCount() > 0) {
+-                        CharSequence t = data.getItemAt(0).getText();
+-                        if (t != null) {
+-                            String candidate = t.toString().trim();
+-                            ComicClient.previewQuery(candidate);
+-                            value = candidate;
+-                        }
++                    if (data != null && data.getItemCount() == 1) {
++                        android.content.ClipData.Item item = data.getItemAt(0);
++                        String text = ComicClient.previewLink(item.getText());
++                        String uri = ComicClient.previewLink(item.getUri() == null ? null : item.getUri().toString());
++                        if (text.isEmpty() || uri.isEmpty() || text.equals(uri))
++                            value = text.isEmpty() ? uri : text;
+                     }
+                 } catch (Exception ignored) {}
+                 comicCallback("comicPaste", "", value);
+diff --git a/test-comic-ui.cjs b/test-comic-ui.cjs
+index 1777c51..6a9c5ac 100644
+--- a/test-comic-ui.cjs
++++ b/test-comic-ui.cjs
+@@ -39,6 +39,7 @@ const window={
+   loadScreen:()=>JSON.stringify(state),
+   saveScreen:s=>{state=JSON.parse(s);return true;},
+   startComic:(...args)=>generated.push(args),
++  checkPreviewLink:value=>value==='private-preview-link'?value:'',
+   comicChunk:(_token,index)=>index===0?'\/9j\/2Q==':'',
+   saveComic:(token,file)=>saved.push([token,file]),
+   openComic:token=>opened.push(token),
+@@ -137,8 +138,20 @@ assert.equal(get('art-save').hidden,true);
+ assert.equal(get('art-open').hidden,false);
+ get('art-open').onclick();assert.deepEqual(opened,['g2']);
+ window.comicOpenStatus('g2','viewer');assert.match(get('art-status').textContent,/기기의 사진 앱/);
+-get('art-test-link').value='private-preview-link';
++get('art-test-link').value='wrong-code';
++get('art-generate-realistic').onclick();
++assert.equal(generated.length,2);
++assert.equal(get('art-result').hidden,false);
++assert.deepEqual(revoked,[]);
++assert.match(get('art-preview-status').textContent,/L1/);
++window.comicPaste('','private-preview-link');
++assert.match(get('art-preview-status').textContent,/넣었어요/);
++window.comicPaste('','');
++assert.match(get('art-preview-status').textContent,/L1/);
++assert.equal(get('art-test-link').value,'private-preview-link');
++assert.equal(get('art-code').value,'test-code');
+ get('art-generate-realistic').onclick();assert.deepEqual(revoked,['blob:test-jpeg']);
++assert.equal(get('art-preview-status').hidden,true);
+ assert.deepEqual(generated[2].slice(2),['private-preview-link','realistic']);
+ assert.match(generated[2][1],/One visual punchline: freeze the exact instant/);
+ assert.match(generated[2][1],/one big reaction with one deadpan look/);
+diff --git a/tests/ComicClientTest.java b/tests/ComicClientTest.java
+index 81497fb..c9e9441 100644
+--- a/tests/ComicClientTest.java
++++ b/tests/ComicClientTest.java
+@@ -6,10 +6,20 @@ public final class ComicClientTest {
+         String host="https://gengoro-v403-small-image-n9fx71q9n-akb6600-2150.vercel.app";
+         String token="_vercel_share=not-a-real-token";
+         check(ComicClient.previewQuery(host+"/?"+token).equals(token));
++        String link=host+"/?"+token;
++        check(ComicClient.previewLink(link).equals(link));
++        check(ComicClient.previewLink("　テストリンク：\n「"+link+"」\n").equals(link));
++        check(ComicClient.previewLink("["+link+"]("+link+")").equals(link));
++        check(ComicClient.previewLink(host+"?"+token).equals(link));
++        check(ComicClient.previewLink(link+"\n"+host+"/?_vercel_share=other-test-token").isEmpty());
++        check(ComicClient.previewLink(null).isEmpty());
+         for(String url:new String[]{"https://example.org/?"+token,host+"/api/art?"+token,host+"/?"+token+"&extra=1",host+"/?"+token+"#extra",host+".example.org/?"+token,"not-a-link"}) {
+             try { ComicClient.previewQuery(url); throw new AssertionError(); }
+             catch(ComicClient.Failure e){check(e.reason.equals("testlink"));}
++            check(ComicClient.previewLink(url).isEmpty());
+         }
++        check(ComicClient.previewLink(host).isEmpty());
++        check(ComicClient.previewLink("12345678").isEmpty());
+         String pair="_vercel_jwt=mock.test.signature123456789";
+         check(ComicClient.previewCookie(java.util.Collections.singletonMap("set-cookie",java.util.Arrays.asList(
+             "unrelated=value; Path=/",pair+"; Max-Age=604800; Path=/; Secure; HttpOnly; SameSite=Lax"))).equals(pair));
