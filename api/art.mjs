@@ -56,9 +56,13 @@ export default {
 
       return reply(400, { error: '先にガチャを回してください' });
 
-    const quality = body.quality === 'medium' ? 'medium' : 'low';
+    const mode = body.mode;
+    if (mode !== undefined && mode !== 'cartoon' && mode !== 'photo') return reply(400, { error: 'mode must be cartoon or photo' });
+    const photo = mode === 'photo';
+    const quality = mode === undefined && body.quality === 'medium' ? 'medium' : 'low';
+    const size = photo ? '1984x1504' : '960x720';
 
-    const prompt =
+    const prompt = photo ? ('Create a photorealistic humorous slapstick scene in landscape format, like a bright colorful comedy film still. Use vivid rich saturated colors, bright balanced lighting, natural skin tones, crisp detail, exaggerated facial reactions and dynamic harmless chain reactions. Avoid muddy brown grading, dim lighting, muted colors, cartoon rendering, injury, captions, logos and watermarks. All people are fictional. Scene: ' + text) :
 
       'Create a lively humorous Japanese manga-style one-panel illustration in a horizontal 4:3 landscape composition. ' +
 
@@ -92,7 +96,7 @@ export default {
 
           prompt,
 
-          size: '960x720',
+          size,
 
           quality,
 
