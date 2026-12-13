@@ -94,7 +94,7 @@ export default {
 
           size: quality === 'medium' ? '2048x1536' : '960x720',
 
-          quality,
+          quality: 'low',
 
           output_format: 'jpeg',
 
