@@ -60,11 +60,11 @@ export default {
 
     const prompt =
 
-      'Create a lively humorous Japanese manga-style one-panel illustration in a horizontal 4:3 landscape composition. ' +
+      (quality === 'low' ? 'Create a lively humorous Japanese manga-style one-panel illustration in a horizontal 4:3 landscape composition. ' : 'Create a photorealistic live-action comedy photograph in horizontal 4:3 composition, not a manga, drawing, cartoon or illustration. Use realistic textures, natural anatomy, bright colorful lighting and exaggerated slapstick reactions and poses. ') +
 
       (quality === 'low'
         ? 'Use vivid, rich, saturated colors with strong contrast and bold, clean, clearly defined manga outlines. Give characters lively expressions, dynamic poses, and distinct colorful clothing. Make the composition bright, punchy, crisp, and immediately readable, with solid color fills and confident shading. Avoid washed-out colors, pale pastels, watercolor washes, faded or hazy looks, excessive white overlays, and photorealism. '
-        : 'Expressive people, warm colors, crisp clean linework, and carefully rendered details. ') +
+        : 'Expressive people, vivid colors, realistic photographic detail, dramatic comic timing and energetic composition. ') +
 
       'Dogs and cats may appear naturally. When a Chihuahua appears, portray it as an irresistibly cute, small, friendly companion with a rounded expressive face, large sparkling gentle eyes, a tiny black nose, soft fluffy fur, neat petite ears, and a cheerful endearing expression; keep natural Chihuahua anatomy and avoid fierce, distorted, or scary features. ' +
 
@@ -92,7 +92,7 @@ export default {
 
           prompt,
 
-          size: '960x720',
+          size: quality === 'medium' ? '2048x1536' : '960x720',
 
           quality,
 
