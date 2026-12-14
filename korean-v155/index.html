@@ -364,7 +364,7 @@ function gachaFeedback(){
     src.buffer=n;filter.type='bandpass';filter.frequency.value=2600;filter.Q.value=1.1;gain.gain.value=.65;
     src.connect(filter);filter.connect(gain);gain.connect(c.destination);src.start();
     const kick=c.createOscillator(),kg=c.createGain(),t=c.currentTime;
-    kick.type='sine';kick.frequency.setValueAtTime(290,t);kick.frequency.exponentialRampToValueAtTime(95,t+.12);
+    kick.type='sine';kick.frequency.setValueAtTime(250,t);kick.frequency.exponentialRampToValueAtTime(82,t+.12);
     kg.gain.setValueAtTime(.98,t);kg.gain.exponentialRampToValueAtTime(.001,t+.23);
     kick.connect(kg);kg.connect(c.destination);kick.start(t);kick.stop(t+.24);
   }catch{}
