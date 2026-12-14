@@ -357,6 +357,8 @@ function startTicker(){
 function finishRoll(roll){
   if(activeRoll!==roll)return;
   clearTimeout(roll.timer);
+  for(const box of el('cards').children)box.querySelector('.phrase').style.transform='';
+  render();
   activeRoll=null;
   syncArt();
   el('roll').disabled=false;
@@ -370,9 +372,22 @@ function playRoll(){
   cancelAutoRead();stop();sayStatus('');
   const roll={};
   activeRoll=roll;
-  ids=next;remaining=2;hasDrawn=true;render();resetTicker();saveScreen();
-  for(let i=0;i<data.length;i++){const p=el('cards').children[i].querySelector('.phrase');p.animate([{transform:'translateY(100%)',opacity:0},{transform:'translateY(0)',opacity:1}],{duration:650,delay:i*150,fill:'both',easing:'ease-out'});}
-  el('sentence').animate([{opacity:0},{opacity:1}],{duration:300,delay:1250,fill:'both'});
+  ids=next;remaining=2;hasDrawn=true;render();resetTicker();
+  el('sentence').textContent='';
+  el('translation').textContent='';
+  const started=performance.now();
+  const tick=()=>{
+    if(activeRoll!==roll)return;
+    const elapsed=performance.now()-started;
+    for(let i=0;i<data.length;i++){
+      const p=el('cards').children[i].querySelector('.phrase');
+      if(elapsed>=850+i*130){p.textContent=data[i][ids[i]][1];p.style.transform='';}
+      else {p.textContent=data[i][Math.floor(elapsed/90+i*7)%data[i].length][1];p.style.transform='translateY('+ (elapsed%90/90*20-10)+'px)';}
+    }
+    if(elapsed<1400)requestAnimationFrame(tick);
+    else {render();saveScreen();}
+  };
+  tick();
   el('roll').disabled=true;
   el('listen').disabled=true;
   roll.timer=setTimeout(()=>finishRoll(roll),COMPLETE_AT_MS);
