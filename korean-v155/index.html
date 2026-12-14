@@ -292,7 +292,7 @@ function render(){
   }
   el('cards').setAttribute('aria-label','문구 바꾸기 '+remaining+'회 남음');
 }
-function stop(){ if(native) native.stop(); }
+function stop(){ if(native) native.stop(); else window.speechSynthesis?.cancel(); }
 function cancelAutoRead(){
   if(autoReadTimer!==null){clearTimeout(autoReadTimer);autoReadTimer=null;}
 }
@@ -390,8 +390,8 @@ function updatePlan(){
   if([...select.options].some(o=>o.value===role))select.value=role;
   for(const id of ['voice-row','pitch-row','voice-hint','native-setup'])el(id).hidden=!show;
   select.disabled=!show||!(nativeFemale||nativeMale);
-  el('pitch').disabled=!show||!nativeReady;
-  el('auto').disabled=!nativeReady;
+  el('pitch').disabled=!show||(!nativeReady&&!(!native&&window.speechSynthesis));
+  el('auto').disabled=!nativeReady&&!(!native&&window.speechSynthesis);
   el('plan-hint').textContent=el('plan').value==='creators'?'크리에이터즈에서는 그림도 만들 수 있어요.':
     show?'결제 없이 음성 설정을 시험할 수 있어요.':'스탠다드는 보통 높이로 읽어 줘요.';
   syncArt();
@@ -412,6 +412,20 @@ window.receiveAndroidVoices=(names,female,male,ready,message)=>{
 };
 window.androidSpeechStatus=sayStatus;
 function speak(){
+  if(!native && window.speechSynthesis){
+    const synth=window.speechSynthesis;
+    const u=new SpeechSynthesisUtterance(sentence(1));
+    u.lang='ko-KR';
+    const voice=synth.getVoices().find(v=>/^ko/i.test(v.lang));
+    if(voice)u.voice=voice;
+    u.pitch=advanced()?Number(el('pitch').value):1;
+    u.onstart=()=>sayStatus('');
+    u.onerror=()=>sayStatus('한국어 음성을 재생할 수 없어요. 기기의 음성 설정을 확인해 주세요.');
+    synth.cancel();
+    window.gengoroBrowserUtterance=u;
+    synth.speak(u);
+    return;
+  }
   if(!nativeReady){sayStatus(nativeMessage);return}
   sayStatus('');
   native.readSentence(sentence(1),advanced()?el('voice').value:'',advanced()?(el('pitch').value==='1.25'?1.5:Number(el('pitch').value)):1);
