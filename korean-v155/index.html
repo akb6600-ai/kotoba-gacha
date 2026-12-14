@@ -1,0 +1,803 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data: file:; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>言語郎™ 한국어 음성 테스트</title><meta name="description" content="270개 한국어 문구를 조합하고 완성된 문장을 들어 보세요.">
+<style>:root{font-family:-apple-system,BlinkMacSystemFont,'Noto Sans',sans-serif;color:#f8f5e8;background:#111c29}*{box-sizing:border-box}body{margin:0;padding:20px 12px}main{max-width:580px;margin:auto}header{text-align:center;padding:18px}h1{font-size:35px;margin:0;color:#e8c47b}small{color:#b7b7b7}section{background:#1c2c3c;border:1px solid #516477;border-radius:15px;padding:14px;margin:9px 0}label{display:block;color:#d7c38c;font-size:12px;margin-bottom:7px}.phrase{font-size:19px;font-weight:650;line-height:1.55;overflow-wrap:anywhere}button{border:0;border-radius:12px;padding:15px;font-size:17px;font-weight:700;cursor:pointer}button.primary{background:#f4cf7b;color:#192333;width:100%;font-size:21px}button.secondary{background:#30475e;color:white;flex:1}.buttons{display:flex;gap:9px;margin:15px 0}footer{text-align:center;color:#a9bac7;font-size:12px;padding:12px}.num{float:right;color:#8da7bb;font-size:12px}#native-setup{flex-basis:100%;width:100%;min-width:0} #native-setup summary{cursor:pointer;padding:8px 0} #native-setup select{width:100%} #native-setup .controls{align-items:center} #status{text-align:center;color:#d7c38c;margin:8px 0}
+header {padding:10px 0 16px} small {font-size:14px} .phrase{font-size:17px}
+section{padding:10px 12px} .row{display:flex;gap:12px;align-items:center;justify-content:space-between}
+.swap{flex-shrink:0;font-size:14px;padding:10px;min-height:44px} button:disabled{opacity:.45;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #f4cf7b;outline-offset:3px}
+.result{background:#243448;border-color:#c5a358;margin:12px 0}.result h2{font-size:15px;color:#f4cf7b;margin:0}
+#ticker{min-width:0;overflow:hidden;margin:8px 0 1px;min-height:33px}
+#sentence{margin:0;overflow-wrap:anywhere;line-height:1.65;font-weight:650;font-size:20px}
+#ticker.is-moving #sentence{width:max-content;white-space:nowrap;overflow-wrap:normal}
+#sentence.reveal{animation:sentence-reveal 1.5s ease both}
+@keyframes sentence-reveal{from{opacity:.1;filter:blur(6px)}to{opacity:1;filter:blur(0)}}
+@media (prefers-reduced-motion:reduce){
+  #ticker{overflow:visible}
+  #ticker.is-moving #sentence{width:auto;white-space:normal;overflow-wrap:anywhere}
+  #sentence.reveal{animation:none}
+}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.controls button{min-width:7em}
+fieldset{min-width:0;border:1px solid #516477;border-radius:12px;padding:10px 12px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+fieldset label{font-size:14px;margin:0;display:inline-flex;gap:6px;align-items:center;color:#f8f5e8}
+select{max-width:100%;color:#f8f5e8;background:#30475e;font:inherit;border:1px solid #8798a8;border-radius:6px;padding:8px}
+#plan-hint,#voice-hint{flex-basis:100%;margin:0;font-size:14px;line-height:1.55;color:#cad7e2}
+fieldset [hidden]{display:none!important}
+#status{min-height:1.35em;font-size:14px;text-align:left} #cards h2{font-size:14px;color:#efcf89;font-weight:500;margin:0 0 4px}
+.phrase-window{min-width:0;flex:1}
+.phrase{display:block}
+button.primary:disabled{opacity:1;color:#192333}
+#result-controls[hidden]{display:none}
+#audio-settings,#photo-help{margin:14px 0}
+#audio-settings>summary,#photo-help>summary{cursor:pointer;min-height:44px;padding:12px;border:1px solid #516477;border-radius:12px;font-weight:650}
+#audio-settings[open]>summary,#photo-help[open]>summary{margin-bottom:8px}
+#swap-count{margin:12px 0 8px;color:#efcf89;font-size:15px;font-weight:650}
+#art-panel{margin:12px 0;border-color:#c5a358}
+#art-panel h2{color:#f4cf7b;font-size:18px;margin:0 0 7px}
+#art-panel p{font-size:14px;line-height:1.45}
+#art-panel input[type=password]{width:100%;background:#30475e;color:#fff;border:1px solid #8798a8;border-radius:8px;font:inherit;padding:10px;margin:6px 0}
+#art-panel figure{margin:12px 0 0}
+#art-panel .art-styles{display:flex;flex-wrap:wrap;gap:8px}#art-panel .art-styles button{flex:1 1 135px;width:auto;font-size:16px}#art-panel .art-styles small{display:block;font-size:12px;color:inherit}
+#art-panel img{display:block;width:100%;max-height:500px;object-fit:contain;border-radius:8px}
+#art-panel #art-wait{margin:14px auto;max-width:430px}
+#art-panel #art-painter{position:relative;width:min(100%,245px);aspect-ratio:736/784;margin:0 auto;isolation:isolate}
+#art-panel #art-painter-base,#art-panel #art-canvas-surface,#art-panel #art-brush-layer{position:absolute;inset:0;width:100%;height:100%;border-radius:8px}
+#art-panel #art-brush-layer{display:block;pointer-events:none}
+#art-panel #art-painted-strokes{fill:none;stroke-linecap:round;stroke-linejoin:round}
+#art-panel .paint-stroke{stroke-dasharray:1 1;stroke-width:15}
+#art-panel .paint-stroke use{stroke-width:3;opacity:.64}
+#art-panel #art-wait-parts{display:flex;align-items:center;justify-content:center;min-height:3.5em;margin:9px 0 0;padding:9px 11px;border-radius:9px;background:#30475e;overflow-wrap:anywhere;text-align:center;font-weight:650;line-height:1.6}
+#art-panel #art-wait-parts p{margin:2px 0} #art-panel #art-wait-parts strong{color:#f4cf7b;margin-right:.4em}
+#art-panel #art-wait-failure{margin:9px 0 0;padding:10px 12px;border:1px solid #c5a358;border-radius:9px;background:#243448}
+#art-panel #art-wait-failure strong{color:#f4cf7b}
+#art-panel #art-failure-reason{margin:5px 0 8px}
+#art-panel #art-done{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background:#132031}
+#art-panel #art-done img{width:min(78vw,56vh,360px);height:auto}
+#art-panel [hidden]{display:none!important}
+#welcome[hidden]{display:none!important}
+#welcome{position:fixed;inset:0;z-index:2000;background:#111c29;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;overflow:auto}
+#welcome img{width:min(68vw,32vh,260px);border-radius:18px;object-fit:contain}
+#welcome p{margin:0;line-height:1.6} #welcome button{max-width:320px}
+</style></head>
+<body><section id="welcome" aria-label="시작 화면"><h1>言語郎™</h1><p>엉뚱한 문장, 재미있는 그림!</p><img src="painter-done.webp" alt="치와와 화가"><p>엉뚱해도 괜찮지만,<br>다른 사람에게 상처를 주지는 말아요.</p><button class="primary" type="button" id="welcome-start">시작하기</button></section><main id="game-main" hidden>
+<header><h1>言語郎™</h1><small>한국어 테스트 1.55 · 확정 문구 270개</small></header>
+<button class="primary" type="button" id="roll">🎲 문장 뽑기</button>
+<section class="result" aria-labelledby="result-title"><h2 id="result-title">완성 문장</h2><div id="ticker"><p id="sentence" aria-live="polite"></p></div><p id="translation" lang="ja" hidden></p></section>
+<div class="controls" id="result-controls" hidden><button class="secondary" type="button" id="listen">🔊 다시 듣기</button><button class="secondary" type="button" id="translate" aria-pressed="false" lang="ja">日本語訳</button></div>
+
+<section id="art-panel" hidden aria-labelledby="art-title">
+<h2 id="art-title">🎨 한 컷 만화</h2>
+<p>뽑은 문장으로 그림 한 장을 만들어요. 테스트 결제는 없지만 생성 요청은 기존 서비스 사용량에 포함돼요.</p>
+<label for="art-code">AI 그림용 암호</label><input id="art-code" type="password" autocomplete="off" maxlength="256">
+<label for="art-test-link">사실적인 그림 전용 테스트 링크 (110원)</label><input id="art-test-link" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="512">
+<button type="button" class="secondary" id="art-paste-preview">테스트 링크 붙여넣기</button>
+<p id="art-preview-status" role="status" aria-live="polite" hidden></p>
+<div class="controls art-styles"><button type="button" class="secondary" id="art-generate">만화풍으로 그리기<small>20원 · 약 69만 화소</small></button><button type="button" class="primary" id="art-generate-realistic">사실적인 그림 그리기<small>110원 · 약 300만 화소</small></button></div>
+<label><input id="art-example" type="checkbox"> 소방차 예문으로 시험하기</label>
+<figure id="art-wait" hidden>
+<div id="art-painter" role="img" aria-label="치와와 화가가 그림을 그리고 있어요" hidden>
+<img id="art-painter-base" src="painter-cartoon-portrait.webp" width="736" height="784" alt="">
+<img id="art-canvas-surface" src="painter-canvas-in-progress.svg" width="736" height="784" alt="">
+<svg id="art-brush-layer" viewBox="0 0 736 784" aria-hidden="true" focusable="false">
+<defs>
+  <image id="art-portrait-texture" href="painter-cartoon-portrait.webp" width="736" height="784"/>
+  <!-- Keep the base and canvas registered while the brush and the local face layer move. -->
+  <path id="art-brush-outline" d="M451 446 C466 439 489 432 503 426 L511 422 Q518 422 521 423 C537 419 545 412 554 405 C568 395 580 389 587 388 Q595 389 592 396 C588 404 577 414 561 420 C547 428 533 437 521 441 L513 446 C495 455 477 459 470 461 Q462 461 456 456Z"/>
+  <clipPath id="art-brush-clip"><use href="#art-brush-outline"/></clipPath>
+  <clipPath id="art-grip-clip"><path d="M387 461C401 446 422 434 444 436Q454 436 457 444L452 450Q464 450 470 460Q474 469 467 474L464 474Q469 482 461 491C447 505 437 519 420 526L394 533L380 491Z"/></clipPath>
+  <path id="art-eye-near-shape" d="M286 302 Q304 288 326 286 Q341 290 346 306 Q347 321 332 332 Q311 340 295 325 Q288 316 286 302Z"/>
+  <path id="art-eye-far-shape" d="M418 292 Q420 279 431 271 Q438 271 440 282 Q443 291 438 304 Q431 316 423 309 Q419 304 418 292Z"/>
+  <clipPath id="art-eye-near-window"><use href="#art-eye-near-shape"/></clipPath>
+  <clipPath id="art-eye-far-window"><use href="#art-eye-far-shape"/></clipPath>
+  <clipPath id="art-eye-near-iris"><ellipse cx="324" cy="309" rx="24" ry="23"/></clipPath>
+  <clipPath id="art-eye-far-iris"><ellipse cx="431" cy="289" rx="10" ry="17"/></clipPath>
+  <clipPath id="art-face-window"><path d="M150 185H454L458 246L457 303L442 359L427 424L412 447L392 466H150Z"/></clipPath>
+  <filter id="art-face-feather" x="155" y="192" width="319" height="284" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="8"/></filter>
+  <mask id="art-face-blend" maskUnits="userSpaceOnUse" x="150" y="185" width="312" height="285">
+    <path fill="white" filter="url(#art-face-feather)" d="M177 262C212 231 267 215 317 213C373 211 435 220 451 239L457 281L457 322L442 374L426 420Q415 447 385 455C329 457 272 429 227 405C186 383 166 334 177 262Z"/>
+  </mask>
+  <linearGradient id="art-eye-shadow" x2="0" y2="1">
+    <stop stop-color="#1d100c"/><stop offset=".62" stop-color="#4d2b20"/><stop offset="1" stop-color="#211610"/>
+  </linearGradient>
+  <linearGradient id="art-loaded-paint" gradientUnits="userSpaceOnUse" x1="552" y1="411" x2="588" y2="391">
+    <stop stop-color="#b82264" stop-opacity="0"/><stop offset=".46" stop-color="#b72464" stop-opacity=".75"/><stop offset="1" stop-color="#fa719f"/>
+  </linearGradient>
+  <filter id="art-stroke-feather" x="-10%" y="-20%" width="120%" height="140%"><feGaussianBlur stdDeviation="1.1"/></filter>
+  <filter id="art-paint-texture" x="510" y="335" width="129" height="127" filterUnits="userSpaceOnUse">
+    <feTurbulence type="fractalNoise" baseFrequency=".17 .24" numOctaves="2" seed="8" result="grain"/>
+    <feDisplacementMap in="SourceGraphic" in2="grain" scale="8" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <mask id="art-rear-handle-mask" maskUnits="userSpaceOnUse" x="276" y="457" width="120" height="61">
+    <path fill="white" filter="url(#art-stroke-feather)" d="M283 504 Q330 484 382 462 L389 461 Q384 467 374 481 Q331 500 296 513 L285 515Z"/>
+  </mask>
+</defs>
+<g id="art-painted-strokes" filter="url(#art-paint-texture)" opacity=".94">
+  <g id="art-mark-0" class="paint-stroke" stroke-dashoffset="1" stroke="#2464b5"><path id="art-mark-path-0" pathLength="1"/><use href="#art-mark-path-0" stroke="#9ac5f4" transform="translate(-1 -3)"/></g>
+  <g id="art-mark-1" class="paint-stroke" stroke-dashoffset="1" stroke="#1767a6"><path id="art-mark-path-1" pathLength="1"/><use href="#art-mark-path-1" stroke="#81c4ef" transform="translate(-1 -3)"/></g>
+  <g id="art-mark-2" class="paint-stroke" stroke-dashoffset="1" stroke="#3155a7"><path id="art-mark-path-2" pathLength="1"/><use href="#art-mark-path-2" stroke="#759ce8" transform="translate(-1 -3)"/></g>
+  <g id="art-mark-3" class="paint-stroke" stroke-dashoffset="1" stroke="#c93072"><path id="art-mark-path-3" pathLength="1"/><use href="#art-mark-path-3" stroke="#ff8db7" transform="translate(-1 -3)"/></g>
+  <g id="art-mark-4" class="paint-stroke" stroke-dashoffset="1" stroke="#f06090"><path id="art-mark-path-4" pathLength="1"/><use href="#art-mark-path-4" stroke="#ffb1c9" transform="translate(-1 -3)"/></g>
+  <g id="art-mark-5" class="paint-stroke" stroke-dashoffset="1" stroke="#c12661"><path id="art-mark-path-5" pathLength="1"/><use href="#art-mark-path-5" stroke="#fc79a4" transform="translate(-1 -3)"/></g>
+</g>
+<g id="art-brush-tip"><g clip-path="url(#art-brush-clip)">
+  <use href="#art-portrait-texture"/>
+  <path id="art-bristle-pink" opacity="0" fill="url(#art-loaded-paint)" d="M549 405 Q565 390 587 383 L600 395 Q585 413 552 424Z"/>
+</g></g>
+<g id="art-rear-handle-hide" mask="url(#art-rear-handle-mask)" opacity="0"><use href="#art-portrait-texture" transform="translate(0 19)"/></g>
+<g clip-path="url(#art-grip-clip)"><use href="#art-portrait-texture"/></g>
+<g clip-path="url(#art-face-window)" mask="url(#art-face-blend)">
+<g id="art-palette-face" opacity="0">
+<use href="#art-portrait-texture"/>
+<g id="art-palette-eyes" opacity="0">
+  <g clip-path="url(#art-eye-near-window)">
+    <use href="#art-eye-near-shape" fill="url(#art-eye-shadow)"/>
+    <g id="art-near-iris"><g clip-path="url(#art-eye-near-iris)"><use href="#art-portrait-texture"/></g></g>
+  </g>
+  <g clip-path="url(#art-eye-far-window)">
+    <use href="#art-eye-far-shape" fill="url(#art-eye-shadow)"/>
+    <g id="art-far-iris"><g clip-path="url(#art-eye-far-iris)"><use href="#art-portrait-texture"/></g></g>
+  </g>
+</g>
+</g>
+</g>
+</svg>
+</div>
+<div id="art-wait-failure" hidden>
+<strong>그림을 완성하지 못했어요.</strong>
+<p id="art-failure-reason" role="status" aria-live="polite"></p>
+<button id="art-failure-dismiss" class="secondary" type="button">닫기</button>
+</div>
+<figcaption id="art-wait-parts">
+<p><strong id="art-wait-label"></strong> <span id="art-wait-value"></span></p>
+</figcaption>
+</figure>
+<div id="art-done" hidden><img src="painter-done.webp" width="736" height="784" style="height:auto" alt="정면을 보고 윙크하는 치와와 화가"></div>
+<figure id="art-result" hidden><img id="art-img" alt="완성된 한 컷 만화">
+<figcaption id="art-caption"></figcaption>
+<div class="controls"><button type="button" class="secondary" id="art-save">그림 저장</button><button type="button" class="secondary" id="art-open" hidden>Google 포토에서 보기</button><button type="button" class="secondary" id="art-save-file" hidden>다른 위치에 저장</button></div>
+</figure>
+<p id="art-status" role="status" aria-live="polite"></p>
+</section>
+<p id="status" role="status"></p>
+<p id="swap-count" hidden></p>
+<div id="cards"></div>
+<details id="photo-help"><summary>도움말 · 그림이 Google 포토에 안 보일 때</summary>
+<ol>
+<li>완성된 그림 아래에서 <strong>그림 저장</strong>을 누르세요.</li>
+<li><strong>Google 포토에서 보기</strong>를 누르세요. 그림이 바로 안 보이면 Google 포토의 <strong>컬렉션 → 이 기기</strong>에서 저장한 그림을 찾아 여세요.</li>
+<li>사진이 열리면 <strong>지금 백업</strong>을 누르세요. 이미 백업된 사진은 다시 백업하지 않아도 돼요.</li>
+</ol>
+<p>휴대전화에 그림을 저장하는 것과 Google 포토에 백업하는 것은 달라요. Google 계정에도 보관하고 싶을 때만 백업하세요.</p>
+</details>
+<details id="audio-settings"><summary>음성 설정</summary><fieldset aria-label="음성 설정">
+<label>테스트 요금제 <select id="plan"><option value="standard">스탠다드</option><option value="premium">프리미엄</option><option value="creators">크리에이터즈</option></select></label>
+<p id="plan-hint">스탠다드는 기본 한국어 음성을 보통 높이로 읽어 줘요.</p>
+<label><input type="checkbox" id="auto"> 뽑을 때 자동으로 읽기</label>
+<label id="voice-row" hidden>음성 <select id="voice" disabled><option value="">기본 한국어 음성</option></select></label>
+<label id="pitch-row" hidden>높이 <select id="pitch" disabled><option value="0.75">낮게</option><option value="1" selected>보통</option><option value="1.25">높게</option></select></label>
+<p id="voice-hint" hidden></p>
+<details id="native-setup" hidden><summary>음성 등록 · 처음 한 번</summary>
+<p>같은 예문을 들어 보고 여성·남성 음성을 하나씩 등록하세요.</p>
+<select id="sample-voice" aria-label="미리 들을 음성"></select>
+<div class="controls"><button type="button" class="secondary" id="sample">미리 듣기</button>
+<button type="button" class="secondary" id="register-female">여성으로 등록</button>
+<button type="button" class="secondary" id="register-male">남성으로 등록</button></div>
+<p id="registered"></p></details>
+</fieldset></details>
+<footer><p id="total"></p>문장마다 문구를 두 번까지 바꿀 수 있어요.</footer>
+<details><summary lang="ja">テスト用 · 組み合わせ制限</summary>
+<p lang="ja">禁止候補が再抽選されるか、1語取り替えでほかの4語が残るかを確認します。表示中の文と設定は変わりません。</p>
+<button id="self-test" type="button" class="secondary" lang="ja">制限をテスト</button>
+<p id="self-test-result" role="status" lang="ja"></p></details>
+</main>
+<script>
+const data=[[["キムチ臭いおじさんが","김치 냄새가 나는 아저씨가"],["ヒョウ柄のおばちゃんが","호피 무늬 옷을 입은 아줌마가"],["はげ頭の大統領が","대머리 대통령이"],["サングラスのおばあちゃんが","선글라스를 낀 할머니가"],["酔っぱらった社長が","술에 취한 사장님이"],["踊るチワワが","춤추는 치와와가"],["太った猫が","뚱뚱한 고양이가"],["カツラをかぶったおじいちゃんが","가발을 쓴 할아버지가"],["おならをするお姫様が","방귀를 뀌는 공주님이"],["かわいいアイドルが","귀여운 아이돌이"],["赤い股引をはいたおじさんが","빨간 내복 바지를 입은 아저씨가"],["口ひげを生やした美女が","콧수염을 기른 미녀가"],["泣いている子供が","울고 있는 아이가"],["怒ったじいさんが","화가 난 할아버지가"],["歌うイケメン俳優が","노래하는 잘생긴 배우가"],["スカートをはいたおじいちゃんが","치마를 입은 할아버지가"],["キムチを食べてるおばちゃんが","김치를 먹고 있는 아줌마가"],["警察手帳を持ったパジャマ姿のお巡りさんが","경찰 신분증을 든 잠옷 차림의 경찰관이"],["化粧した私が","화장한 내가"],["全部金歯のおばあちゃんが","이가 전부 금니인 할머니가"],["鼻毛がいっぱい出てるオヤジが","코털이 삐죽삐죽 잔뜩 튀어나온 아저씨가"],["ハイヒールを履いたお坊さんが","하이힐을 신은 스님이"],["お腹の出たバレリーナが","배가 나온 발레리나가"],["トロットを歌う猫が","트로트를 부르는 고양이가"],["背広を着たチワワが","양복을 입은 치와와가"],["眉毛の太い赤ちゃんが","눈썹이 굵은 아기가"],["入れ歯をなくしたおじいちゃんが","틀니를 잃어버린 할아버지가"],["にんにく臭い女王様が","마늘 냄새가 나는 여왕님이"],["イケメンで鼻水を垂らした王子様が","잘생겼지만 콧물을 흘리는 왕자님이"],["頭にバケツをかぶった会長が","머리에 양동이를 쓴 회장님이"],["ピンクのメガネをかけたお坊さんが","분홍색 안경을 쓴 스님이"],["出っ歯でかわいいアイドルが","앞니가 튀어나온 귀여운 아이돌이"],["こっちに向かっているトラが","이쪽으로 다가오는 호랑이가"],["入れ歯をくわえた子犬が","틀니를 물고 있는 강아지가"],["毛がふさふさのチワワが","털이 복슬복슬한 치와와가"],["つけまつげが鼻毛になったお姫様が","인조 속눈썹이 콧털이 된 공주님이"],["頭に炊飯器をかぶったおじさんが","머리에 밥솥을 뒤집어쓴 아저씨가"],["入れ歯を飛ばしながら笑うおばあちゃんが","틀니를 날리며 웃는 할머니가"],["うんこしてる猫が","똥을 싸고 있는 고양이가"],["短足なバレリーナが","다리가 짧은 발레리나가"],["大きな邸宅のお嬢様が","큰 저택에 사는 아가씨가"],["カツラが風で飛んだお巡りさんが","가발이 바람에 날아간 경찰관이"],["カツラが飛んだことに気づかない大統領が","가발이 날아간 줄도 모르는 대통령이"],["おしゃれな韓国のお嬢様が","옷차림이 세련된 한국 아가씨가"],["清楚で美しい韓国のアイドルが","청순하고 아름다운 한국 아이돌이"],["韓服姿の美しい花嫁が","한복을 입은 아름다운 신부가"],["笑顔が素敵な韓国の青年が","미소가 멋진 한국 청년이"],["修行中の若いお坊さんが","수행 중인 젊은 스님이"],["おならの音に驚いた猫が","방귀 소리에 놀란 고양이가"],["優しいおばあちゃんが","마음씨 착한 할머니가"]],[["高級焼肉店で","고급 고깃집에서"],["ソウルの明洞で","서울 명동에서"],["キムチ工場の中で","김치 공장 안에서"],["王宮のトイレで","왕궁 화장실에서"],["結婚式の披露宴で","결혼식 피로연에서"],["満員電車で","만원 전철에서"],["お寺のお堂で","절 법당에서"],["高級ホテルのスイートルームで","고급 호텔 스위트룸에서"],["ゴミ捨て場の真ん中で","쓰레기장 한복판에서"],["韓国大統領の執務室で","한국 대통령 집무실에서"],["韓国の昔ながらの市場で","한국의 재래시장에서"],["高級寿司屋のカウンターで","고급 초밥집 카운터에서"],["学校の体育館で","학교 체육관에서"],["サウナの脱衣所で","사우나 탈의실에서"],["ソウルの南山タワーで","서울 남산타워에서"],["豪華客船の甲板で","호화 유람선 갑판에서"],["大統領の記者会見場で","대통령 기자회견장에서"],["おばあちゃんの寝室で","할머니 침실에서"],["お坊さんの説法中に","스님이 설법하는 중에"],["真夜中の墓地で","한밤중 공동묘지에서"],["ソウル駅のホームで","서울역 승강장에서"],["美容整形外科の待合室で","성형외과 대기실에서"],["葬儀場の控室で","장례식장 대기실에서"],["漢江の遊覧船で","한강 유람선에서"],["お寺の鐘つき堂で","절 종각에서"],["デパートのカツラ売り場で","백화점 가발 매장에서"],["テレビ局のスタジオで","방송국 스튜디오에서"],["囚人が閉じ込められた牢屋の中で","죄수가 갇힌 감방 안에서"],["高級マンションのエレベーターで","고급 아파트 엘리베이터에서"],["結婚式の真っ最中に","결혼식이 한창일 때"],["高級ホテルの大浴場で","고급 호텔의 큰 공용 목욕탕에서"],["ソウルの地下街で","서울 지하상가에서"],["お寺の座禅会で","절의 참선 모임에서"],["教会の日曜礼拝で","교회 주일 예배에서"],["大統領の晩餐会で","대통령 만찬장에서"],["病院の診察室で","병원 진료실에서"],["カラオケのステージで","노래방 무대에서"],["大富豪の屋敷の庭で","대부호의 저택 정원에서"],["お見合いの真っ最中に","맞선이 한창일 때"],["美容室の鏡の前で","미용실 거울 앞에서"],["恋人の実家で","애인의 부모님 댁에서"],["高級ホテルのロビーで","고급 호텔 로비에서"],["小学校の運動会で","초등학교 운동회에서"],["地下鉄のトイレで","지하철 화장실에서"],["有名俳優の自宅で","유명 배우의 집에서"],["山奥の温泉旅館で","깊은 산속 온천 여관에서"],["大学の卒業式で","대학교 졸업식에서"],["雰囲気のいいカフェのテラスで","분위기 좋은 카페 테라스에서"],["町内会の集会で","동네 주민 모임에서"],["初恋の人の結婚式で","첫사랑의 결혼식에서"],["釜山の海雲台ビーチで","부산 해운대 해수욕장에서"],["済州島のみかん畑で","제주도 감귤밭에서"],["ソウルの江南駅前で","서울 강남역 앞에서"],["仁川国際空港で","인천국제공항에서"],["釜山のチャガルチ市場で","부산 자갈치시장에서"],["景福宮の正門前で","경복궁 정문 앞에서"],["東大門市場の真ん中で","동대문시장 한복판에서"],["水原華城の城壁で","수원화성 성벽에서"],["南怡島の並木道で","남이섬 가로수길에서"],["江陵の海辺で","강릉 바닷가에서"],["全州韓屋村の路地で","전주한옥마을 골목에서"],["大邱の西門市場で","대구 서문시장에서"],["海雲台ビーチの公衆トイレで","해운대 해수욕장 공중화장실에서"],["明洞の屋台の裏で","명동 포장마차 뒤에서"],["済州島の豚小屋で","제주도 돼지우리에서"],["南山タワーのエレベーターで","남산타워 엘리베이터에서"],["釜山の魚市場の冷蔵庫で","부산 수산시장 냉장고 안에서"],["弘大のカラオケ店のトイレで","홍대 노래방 화장실에서"],["江南の高級美容整形外科で","강남의 고급 성형외과에서"],["漢江公園のゴミ箱の横で","한강공원 쓰레기통 옆에서"]],[["美しい韓国の女優と","아름다운 한국 여배우와"],["眉毛がつながったイケメン俳優と","눈썹이 이어진 잘생긴 배우와"],["隣に住む優しいおばあちゃんと","옆집에 사는 마음씨 착한 할머니와"],["金髪の美人警察官と","금발의 아름다운 경찰관과"],["シックスパックの消防士と","식스팩이 선명한 소방관과"],["歯が無い大富豪と","이가 하나도 없는 대부호와"],["初恋の人と","첫사랑과"],["美しい客室乗務員と","아름다운 객실 승무원과"],["立派なお坊さんと","훌륭한 스님과"],["清楚な女子大生と","청순한 여대생과"],["美しいバイオリニストと","아름다운 바이올리니스트와"],["美しい女性弁護士と","아름다운 여성 변호사와"],["優しくてかわいい看護師さんと","친절하고 귀여운 간호사와"],["パンストをかぶった泥棒と","팬티스타킹을 뒤집어쓴 도둑과"],["イケメンな美容師と","잘생긴 미용사와"],["美人の歯科医と","아름다운 치과 의사와"],["笑顔がかわいい花屋のお姉さんと","미소가 귀여운 꽃집 아가씨와"],["お腹がぽっこり出た旦那と","배가 볼록 나온 남편과"],["真面目な学校の先生と","성실한 학교 선생님과"],["気の強い奥さんと","기가 센 아내와"],["美人の銀行員と","미모의 은행원과"],["頑固な大工さんと","고집 센 목수와"],["おしゃれな大学院生と","멋쟁이 대학원생과"],["酔っ払った運転手と","술에 취한 운전기사와"],["優しい保育士さんと","마음씨 착한 보육교사와"],["陽気な八百屋のおじさんと","유쾌한 채소 가게 아저씨와"],["無口な寿司職人と","말수가 적은 초밥 장인과"],["天然ボケのお姉さんと","엉뚱하고 덜렁대는 아가씨와"],["歯周病で口臭がきついタクシー運転手と","치주염 때문에 입 냄새가 심한 택시 기사와"],["笑顔が素敵なパン屋さんと","미소가 멋진 빵집 주인과"],["美人のピアノ教師と","아름다운 피아노 선생님과"],["おしゃべりな美容師のおばちゃんと","수다스러운 미용사 아줌마와"],["無口な警備員のおじさんと","말수가 적은 경비 아저씨와"],["おならが止まらないおじいちゃんと","방귀가 멈추지 않는 할아버지와"],["清楚な新入社員と","청순한 신입 사원과"],["入れ歯を忘れた食堂のおばちゃんと","틀니를 깜빡한 식당 아줌마와"],["筋肉ムキムキの郵便配達員と","근육질 우편배달부와"],["おしゃれなカフェの店主と","멋쟁이 카페 사장님과"],["かわいい双子の姉妹と","귀여운 쌍둥이 자매와"],["パジャマ姿の町内会長と","잠옷 차림의 주민 모임 회장과"],["美人の幼稚園の先生と","아름다운 유치원 선생님과"],["頭の薄い会社員と","머리숱이 적은 회사원과"],["笑顔がかわいい新婚の奥さんと","미소가 귀여운 새댁과"],["大酒飲みの魚屋のおじさんと","술고래 생선 가게 아저씨와"],["上品な老婦人と","품위 있는 노부인과"],["鼻毛が真っ白なおじいちゃんと","콧털이 하얗게 센 할아버지와"],["若くて優しい女性医師と","젊고 친절한 여의사와"],["おしゃれな大学生と","멋쟁이 대학생과"],["おならが臭いイケメンの社長と","방귀 냄새가 지독한 잘생긴 사장님과"],["初恋の人にそっくりな女性と","첫사랑을 쏙 빼닮은 여자와"]],[["熱烈なキスをして","열정적으로 키스하고"],["音痴なのに熱唱して","음치인데도 열창하고"],["パンツを頭にかぶって","머리에 팬티를 뒤집어쓰고"],["こっそりおならをして","몰래 방귀를 뀌고"],["手をつないでぴょんぴょん跳ねて","손을 잡고 깡충깡충 뛰고"],["入れ歯を放り投げて","틀니를 집어 던지고"],["お尻をフリフリして","엉덩이를 씰룩씰룩 흔들고"],["相手の頭をペロッとなめて","상대방의 머리를 낼름 핥고"],["鼻くそを丸めて飛ばして","코딱지를 동그랗게 뭉쳐서 튕겨 날리고"],["抱き合って泣いて","서로 껴안고 울고"],["ほっぺにキスして","볼에 뽀뽀하고"],["一緒に散歩して","함께 산책하고"],["ラーメンを食べて","라면을 먹고"],["4コマ写真を撮って","네 컷 사진을 찍고"],["花束を渡して","꽃다발을 건네고"],["一緒に買い物して","함께 쇼핑하고"],["一緒に温泉に入って","함께 온천욕을 하고"],["電子レンジで弁当を温めて","전자레인지로 도시락을 데우고"],["大声で笑って","큰 소리로 웃고"],["焼き芋を食べて","군고구마를 먹고"],["一緒に花火を見て","함께 불꽃놀이를 구경하고"],["お弁当を食べて","도시락을 먹고"],["テレビを見て","TV를 보고"],["誕生日ケーキを切って","생일 케이크를 자르고"],["一緒に釣りをして","함께 낚시하고"],["プレゼントを開けて","선물을 열어 보고"],["洗濯物をたたんで","빨래를 개고"],["窓を開けて","창문을 열고"],["手をつないで走って","손을 잡고 달리고"],["仲良くお茶を飲んで","사이좋게 차를 마시고"],["朝ごはんを食べて","아침을 먹고"],["靴を履き替えて","신발을 갈아 신고"],["一緒に映画を見て","함께 영화를 보고"],["手紙を読んで","편지를 읽고"],["歯を磨いて","이를 닦고"],["電話をかけて","전화를 걸고"],["お風呂に入って","목욕을 하고"],["髪を乾かして","머리를 말리고"],["電車を待って","전철을 기다리고"],["写真を見せ合って","서로 사진을 보여 주고"],["鼻をかんで","코를 풀고"],["うがいをして","가글을 하고"],["窓の外を眺めて","창밖을 바라보고"],["お化粧をして","화장을 하고"],["おにぎりを食べて","주먹밥을 먹고"],["お弁当を開けて","도시락을 열고"],["指で鼻をつまんで","손가락으로 코를 꼬집고"],["鏡をのぞき込んで","거울을 들여다보고"],["トイレの水を流して","변기 물을 내리고"],["牛乳を飲んで","우유를 마시고"]],[["大爆発した！","대폭발했다!"],["うんこを投げつけた！","똥을 냅다 집어던졌다!"],["気絶してしまった！","기절해 버렸다!"],["警察に捕まった！","경찰에 붙잡혔다!"],["おならが止まらなくなった！","방귀가 멈추지 않게 됐다!"],["涙を流して笑った！","눈물을 흘리며 웃었다!"],["テレビのニュースになった！","TV 뉴스에 나왔다!"],["みんなに拍手された！","모두에게 박수를 받았다!"],["ズボンがずり落ちた！","바지가 흘러내렸다!"],["恋に落ちてしまった！","사랑에 빠져 버렸다!"],["ずっこけた！","벌러덩 넘어졌다!"],["大成功した！","대성공했다!"],["みんな逃げながら、こっちを振り返った！","모두 도망치다가 이쪽을 돌아봤다!"],["周りが静まり返った！","주변이 쥐 죽은 듯 조용해졌다!"],["1,000万ウォンを拾った！","천만 원을 주웠다!"],["急に人気者になった！","갑자기 인기가 많아졌다!"],["結婚することになった！","결혼하게 됐다!"],["みんなに笑われた！","모두에게 웃음거리가 됐다!"],["なぜか英雄になった！","어쩌다 보니 영웅이 됐다!"],["世界中で有名になった！","전 세계적으로 유명해졌다!"],["宝くじに当たった！","복권에 당첨됐다!"],["その場でひざまずいて懇願した！","그 자리에서 무릎 꿇고 빌었다!"],["突然、笑いが止まらなくなった！","갑자기 웃음이 멈추지 않게 됐다!"],["みんなが拍子抜けした！","모두 맥이 빠졌다!"],["突然、若返った！","갑자기 젊어졌다!"],["なぜか賞をもらった！","웬일인지 상을 받았다!"],["全員がひっくり返った！","모두가 뒤로 벌러덩 넘어졌다!"],["入れ歯が落ちた！","틀니가 떨어졌다!"],["大げんかの末、親友になった！","크게 싸운 끝에 절친이 됐다!"],["なぜか全員が幸せになった！","웬일인지 모두가 행복해졌다!"],["全員が大笑いした！","모두가 크게 웃었다!"],["湯船に落ちた！","욕조에 빠졌다!"],["カツラが吹っ飛んだ！","가발이 휙 날아갔다!"],["なぜか逮捕状が出た！","웬일인지 체포 영장이 나왔다!"],["一晩で大金持ちになった！","하룻밤 사이에 큰 부자가 됐다!"],["トイレからうんこが溢れた！","변기에서 똥이 넘쳐흘렀다!"],["その場でプロポーズされた！","그 자리에서 청혼을 받았다!"],["空から大量のうんこが降ってきた！","하늘에서 똥이 잔뜩 쏟아졌다!"],["それを見た医者が大笑いした！","의사가 그걸 보고 한바탕 웃었다!"],["なぜか犬にペロペロされた！","웬일인지 개가 마구 핥아 댔다!"],["突然、便器にはまった！","갑자기 변기에 끼어 버렸다!"],["お坊さんにひと言叱られた！","스님에게 한 소리 들었다!"],["清渓川に落ちた！","청계천에 빠졌다!"],["なぜか宝箱が現れた！","웬일인지 보물 상자가 나타났다!"],["突然、頭の上にアルミのたらいが落ちてきた！","갑자기 머리 위로 양은 대야가 떨어졌다!"],["鼻から牛乳が飛び出した！","코에서 우유가 뿜어져 나왔다!"],["おじいちゃんに抱きしめられた！","할아버지에게 꼭 안겼다!"],["みんなが口をあんぐり開けた！","모두가 입을 떡 벌렸다!"],["頭から冷麺をかぶった！","냉면을 머리부터 뒤집어썼다!"],["突然床が抜けて、頭しか見えなくなった！","갑자기 바닥이 꺼져서 머리만 보이게 됐다!"]]];
+const labels=['누가','어디에서','누구와','무엇을 하고','어떻게 됐나'];
+const el=id=>document.getElementById(id);
+let ids=data.map(()=>0), remaining=2;
+// Zero-based positions correspond to the approved fixed IDs (1-13, 1-26,
+// 4-01, 5-10, 5-17, 5-37). Never apply this rule to other phrases.
+const restrictedSubjects=new Set([12,25]);
+const restrictedEndings=new Set([9,16,36]);
+const permitted=tuple=>!restrictedSubjects.has(tuple[0])||
+  (tuple[3]!==0&&!restrictedEndings.has(tuple[4]));
+function candidateAt(tuple,i,n){
+  const next=tuple.slice();next[i]=n;return next;
+}
+function swapOptions(tuple,i){
+  const options=[];
+  for(let n=0;n<data[i].length;n++){
+    if(n!==tuple[i]&&permitted(candidateAt(tuple,i,n)))options.push(n);
+  }
+  return options;
+}
+function oneSwap(tuple,i,random=Math.random){
+  const options=swapOptions(tuple,i);
+  return options.length?candidateAt(tuple,i,options[Math.floor(random()*options.length)]):null;
+}
+function reroll(tuple,propose=previous=>previous.map((current,i)=>{
+  const n=Math.floor(Math.random()*(data[i].length-1));
+  return n>=current?n+1:n;
+})){
+  for(let attempt=0;attempt<100;attempt++){
+    const next=propose(tuple);
+    if(permitted(next))return next;
+  }
+  return null;
+}
+function combinationCount(){
+  const [a,b,c,d,e]=data.map(g=>g.length);
+  const blocked=restrictedSubjects.size*b*c*(e+(d-1)*restrictedEndings.size);
+  return a*b*c*d*e-blocked;
+}
+const native=window.GengoroSpeech;
+let chosenRole='';
+let activeRoll=null, autoReadTimer=null;
+let hasDrawn=false, translationEnabled=false;
+let tickerFrame=null, tickerDelay=null;
+const COMPLETE_AT_MS=1480, AUTO_READ_AT_MS=1825;
+const plans=['standard','premium','creators'], roles=['','female','male'], pitches=['0.75','1','1.25'];
+function setTranslation(show){
+  translationEnabled=show;
+  el('translation').hidden=!hasDrawn||!show;
+  el('translate').setAttribute('aria-pressed',String(show));
+  el('translate').textContent=show?'日本語訳を閉じる':'日本語訳';
+}
+function saveScreen(){
+  const state={v:3, ids, remaining, plan:el('plan').value, role:chosenRole, pitch:el('pitch').value,
+    auto:el('auto').checked, translation:translationEnabled};
+  if(!native?.saveScreen(JSON.stringify(state))) sayStatus('화면을 저장하지 못했어요.');
+}
+function restoreScreen(){
+  try{
+    const s=JSON.parse(native.loadScreen() || 'null');
+    if(![1,2,3].includes(s?.v))return;
+    if(Array.isArray(s.ids) && Number.isInteger(s.ids[0])){
+      // Version 1 had the retired mask at index 20; version 2 omitted this slot.
+      if(s.v===1 && s.ids[0]===20)s.ids[0]=0;
+      if(s.v===2 && s.ids[0]>=20)s.ids[0]++;
+    }
+    if(Array.isArray(s.ids)&&s.ids.length===data.length&&s.ids.every((n,i)=>Number.isInteger(n)&&n>=0&&n<data[i].length)){
+      if(permitted(s.ids)){
+        ids=s.ids;
+        if(Number.isInteger(s.remaining)&&s.remaining>=0&&s.remaining<=2)remaining=s.remaining;
+      }
+      // If a stored tuple is forbidden, keep the safe default, not the old text.
+    }
+    if(plans.includes(s.plan))el('plan').value=s.plan;
+    if(roles.includes(s.role))chosenRole=s.role;
+    if(pitches.includes(s.pitch))el('pitch').value=s.pitch;
+    el('auto').checked=s.auto===true;
+    setTranslation(s.translation===true);
+  }catch{}
+}
+let nativeReady=false, nativeVoices=[], nativeFemale='', nativeMale='', nativeMessage='음성을 준비하고 있어요.';
+const sayStatus=value=>{el('status').textContent=value};
+const sentence=lang=>data.map((group,i)=>group[ids[i]][lang]).join(lang===0?'':' ');
+function render(){
+  syncArt();
+  el('result-controls').hidden=!hasDrawn;
+  el('swap-count').hidden=!hasDrawn;
+  el('swap-count').textContent=hasDrawn?'바꾸기 '+remaining+'회 남음':'';
+  el('sentence').textContent=hasDrawn?sentence(1):'';
+  el('translation').textContent=hasDrawn?sentence(0):'';
+  el('listen').disabled=!hasDrawn||activeRoll!==null;
+  el('translate').disabled=!hasDrawn;
+  setTranslation(translationEnabled);
+  for(let i=0;i<data.length;i++){
+    const box=el('cards').children[i];
+    box.querySelector('.num').textContent=hasDrawn?(ids[i]+1)+'/'+data[i].length:'';
+    box.querySelector('.phrase').textContent=hasDrawn?data[i][ids[i]][1]:'';
+    box.querySelector('button').disabled=!hasDrawn||activeRoll!==null||remaining===0;
+  }
+  el('cards').setAttribute('aria-label','문구 바꾸기 '+remaining+'회 남음');
+}
+function stop(){ if(native) native.stop(); }
+function cancelAutoRead(){
+  if(autoReadTimer!==null){clearTimeout(autoReadTimer);autoReadTimer=null;}
+}
+// Match the Japanese edition: reveal the final sentence in place, then
+// scroll the line from right to left only when it does not fit.
+function resetTicker(){
+  if(tickerDelay!==null){clearTimeout(tickerDelay);tickerDelay=null;}
+  if(tickerFrame!==null){window.cancelAnimationFrame(tickerFrame);tickerFrame=null;}
+  const line=el('sentence');
+  el('ticker').className='';
+  line.className='';
+  line.style.transform='';
+}
+function startTicker(){
+  resetTicker();
+  if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||document.hidden)return;
+  const line=el('sentence'), frame=el('ticker');
+  frame.className='is-moving';
+  void line.offsetWidth;
+  line.className='reveal';
+  tickerDelay=setTimeout(()=>{
+    tickerDelay=null;
+    line.className='';
+    const overflow=line.scrollWidth-frame.clientWidth;
+    if(overflow<=0||!frame.clientWidth){resetTicker();return;}
+    // Let the last phrase travel farther into the frame, without clipping it
+    // off the left edge.
+    const tail=data[4][ids[4]][1];
+    const range=document.createRange();
+    range.setStart(line.firstChild,line.textContent.length-tail.length);
+    range.setEnd(line.firstChild,line.textContent.length);
+    const tailWidth=Math.ceil(range.getBoundingClientRect().width);
+    const extra=Math.min(frame.clientWidth*0.55,Math.max(0,frame.clientWidth-tailWidth-12));
+    const distance=overflow+extra;
+    let x=0, previous=null, endHold=0;
+    const move=now=>{
+      const delta=previous===null?0:Math.min(40,Math.max(0,now-previous));
+      previous=now;
+      if(x<distance)x=Math.min(distance,x+delta*.104);
+      else if((endHold+=delta)>=3000){
+        tickerFrame=null;
+        resetTicker();
+        return;
+      }
+      line.style.transform='translate3d('+(-x)+'px,0,0)';
+      tickerFrame=window.requestAnimationFrame(move);
+    };
+    tickerFrame=window.requestAnimationFrame(move);
+  },2550);
+}
+function finishRoll(roll){
+  if(activeRoll!==roll)return;
+  clearTimeout(roll.timer);
+  activeRoll=null;
+  syncArt();
+  el('roll').disabled=false;
+  el('listen').disabled=false;
+  for(const box of el('cards').children)box.querySelector('button').disabled=remaining===0;
+}
+function playRoll(){
+  if(activeRoll)return;
+  const next=reroll(ids);
+  if(!next){sayStatus('문장을 뽑지 못했어요. 다시 눌러 주세요.');return;}
+  cancelAutoRead();stop();sayStatus('');
+  const roll={};
+  activeRoll=roll;
+  ids=next;remaining=2;hasDrawn=true;render();startTicker();saveScreen();
+  el('roll').disabled=true;
+  el('listen').disabled=true;
+  roll.timer=setTimeout(()=>finishRoll(roll),COMPLETE_AT_MS);
+  if(el('auto').checked){
+    autoReadTimer=setTimeout(()=>{
+      autoReadTimer=null;
+      if(document.hidden||!el('auto').checked)return;
+      finishRoll(roll);
+      speak();
+    },AUTO_READ_AT_MS);
+  }
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){
+    resetTicker();
+    cancelAutoRead();
+    if(activeRoll)finishRoll(activeRoll);
+  }
+});
+const advanced=()=>el('plan').value==='premium'||el('plan').value==='creators';
+function updatePlan(){
+  const show=advanced();
+  const select=el('voice'), role=chosenRole;
+  select.replaceChildren(
+    new Option('기본 한국어 음성',''),
+    ...(nativeFemale?[new Option('여성','female')]:[]),
+    ...(nativeMale?[new Option('남성','male')]:[]));
+  if([...select.options].some(o=>o.value===role))select.value=role;
+  for(const id of ['voice-row','pitch-row','voice-hint','native-setup'])el(id).hidden=!show;
+  select.disabled=!show||!(nativeFemale||nativeMale);
+  el('pitch').disabled=!show||!nativeReady;
+  el('auto').disabled=!nativeReady;
+  el('plan-hint').textContent=el('plan').value==='creators'?'크리에이터즈에서는 그림도 만들 수 있어요.':
+    show?'결제 없이 음성 설정을 시험할 수 있어요.':'스탠다드는 보통 높이로 읽어 줘요.';
+  syncArt();
+  el('voice-hint').textContent=!nativeReady?nativeMessage:
+    nativeFemale&&nativeMale?'여성·남성 음성을 앱 안에서 바꿀 수 있어요.':
+    nativeVoices.length<2?'등록 가능한 한국어 음성이 두 가지 미만이에요.':
+    '아래에서 음성을 들어 보고 여성·남성으로 등록해 주세요.';
+}
+window.receiveAndroidVoices=(names,female,male,ready,message)=>{
+  nativeVoices=names; nativeFemale=female; nativeMale=male; nativeReady=ready; nativeMessage=message;
+  const select=el('sample-voice'), before=select.value;
+  select.replaceChildren(...(names.length?names.map((name,i)=>new Option('음성 '+(i+1)+' · '+name,name)):[new Option('등록할 수 있는 음성이 없어요','')]));
+  if(names.includes(before))select.value=before;
+  select.disabled=!names.length;
+  for(const id of ['sample','register-female','register-male'])el(id).disabled=!names.length;
+  el('registered').textContent='여성: '+(female||'미등록')+' / 남성: '+(male||'미등록');
+  updatePlan();
+};
+window.androidSpeechStatus=sayStatus;
+function speak(){
+  if(!nativeReady){sayStatus(nativeMessage);return}
+  sayStatus('');
+  native.readSentence(sentence(1),advanced()?el('voice').value:'',advanced()?(el('pitch').value==='1.25'?1.5:Number(el('pitch').value)):1);
+}
+el('sample').onclick=()=>{
+  if(activeRoll)return;
+  cancelAutoRead();
+  native.sample('안녕하세요. 지금부터 오늘의 소식을 전해 드리겠습니다.',el('sample-voice').value);
+};
+el('register-female').onclick=()=>native.registerVoice('female',el('sample-voice').value);
+el('register-male').onclick=()=>native.registerVoice('male',el('sample-voice').value);
+function runRestrictionTests(){
+  const adult=[0,0,0,1,0];
+  const guarded=[
+    [3,0],[4,9],[4,16],[4,36],
+  ];
+  let pass=0,total=0;
+  const check=value=>{total++;if(value)pass++;};
+  for(const subject of [12,25]){
+    const safe=[subject,0,0,1,0];
+    for(const [slot,value] of guarded){
+      const blocked=candidateAt(safe,slot,value);
+      let calls=0;
+      check(reroll(adult,()=>++calls===1?blocked:adult)===adult&&calls===2);
+      check(!swapOptions(safe,slot).includes(value));
+      const mixed=candidateAt(candidateAt(safe,0,0),slot,value);
+      check(!swapOptions(mixed,0).includes(subject));
+      check(permitted(mixed));
+    }
+    const replacement=oneSwap(safe,3,()=>0);
+    check(permitted(replacement)&&replacement[3]!==safe[3]&&
+      replacement.every((n,i)=>i===3||n===safe[i]));
+    check(permitted(candidateAt(safe,3,10))); // 4-11 remains allowed.
+  }
+  check(permitted([37,0,0,1,27])); // Approved room for repeating the denture gag.
+  check(permitted([42,0,0,1,8]));  // Approved room for repeating the pants gag.
+  check(reroll(adult,()=>[12,0,0,0,0])===null);
+  check(combinationCount()===436121000);
+  return {pass,total};
+}
+function changed(){
+  if(el('auto').checked)speak();
+  else {stop();sayStatus('')}
+}
+labels.forEach((label,i)=>{
+  const box=document.createElement('section');
+  box.innerHTML='<h2></h2><span class="num"></span><div class="row"><div class="phrase-window"><span class="phrase"></span></div><button class="secondary swap" type="button">바꾸기</button></div>';
+  box.querySelector('h2').textContent=(i+1)+'. '+label;
+  const count=box.querySelector('.num');
+  box.querySelector('h2').append(count);
+  const button=box.querySelector('button');
+  button.setAttribute('aria-label',label+' 문구 바꾸기');
+  button.onclick=()=>{
+    if(!hasDrawn||activeRoll||remaining===0)return;
+    const next=oneSwap(ids,i);
+    if(!next){sayStatus('바꿀 수 있는 문구가 없어요.');return;}
+    cancelAutoRead();ids=next;remaining--;resetTicker();render();changed();
+    if(!el('auto').checked)sayStatus('문구 바꾸기 '+remaining+'회 남았어요.');
+    saveScreen();
+  };
+  el('cards').append(box);
+});
+el('total').textContent='문구 '+data.reduce((s,g)=>s+g.length,0)+'개 · 가능한 조합 '+combinationCount().toLocaleString('ko-KR')+'개';
+el('roll').onclick=playRoll;
+el('self-test').onclick=()=>{
+  const {pass,total}=runRestrictionTests();
+  el('self-test-result').textContent=pass===total?'合格 '+pass+'／'+total+' 項目':'合格 '+pass+'／'+total+' 項目。失敗した項目があります。';
+};
+el('listen').onclick=()=>{if(hasDrawn&&!activeRoll){cancelAutoRead();speak();}};
+el('translate').onclick=()=>{if(hasDrawn){setTranslation(!translationEnabled);saveScreen();}};
+el('plan').onchange=()=>{stop();sayStatus('');updatePlan();saveScreen()};
+el('voice').onchange=()=>{chosenRole=el('voice').value;saveScreen()};
+el('pitch').onchange=saveScreen;
+el('auto').onchange=()=>{if(!el('auto').checked)cancelAutoRead();saveScreen();};
+const fireExample='불을 끄고 돌아오던 소방관이 소방차를 몰고 언덕길을 내려가다가 맨홀에 쏙 빠졌다.';
+const ART_PART_MS=2500;
+const ART_TEASER_MS=4000;
+const ART_FINAL_HINT_MS=1500;
+const ART_POSE_HOLD_MS=2000;
+const ART_POSE_FADE_MS=1000;
+const ART_WAIT_TEASER='자, 어떤 그림이 나올까요?';
+let artWaitTimer=null;
+const PAINTER_CYCLE=6200;
+const PAINTER_POSES=[
+  [0,-13,-8,-3],[950,3,8,0],[1120,-7,-23,6],[2010,10,13,2],
+  [2210,3,-25,5],[3080,14,-2,8],[3310,20,4,0],[4350,96,0,0],
+  [4560,95,0,0],[4820,96,0,0],[5600,34,-7,0],[PAINTER_CYCLE,-13,-8,-3]
+];
+const PAINTER_PASSES=[[0,950],[1120,2010],[2210,3080]];
+const easePaint=(t)=>{const s=Math.max(0,Math.min(1,t));return s*s*(3-2*s);};
+const paintProgress=(t,start,end)=>easePaint((t-start)/(end-start));
+let painterFrame=null, painterPathsReady=false;
+function painterPose(t,pink){
+  const i=PAINTER_POSES.findIndex(([at])=>at>=t);
+  const [moment,angle,x,y]=PAINTER_POSES[Math.max(0,i-1)];
+  const [next,b,nx,ny]=PAINTER_POSES[Math.max(1,i)];
+  const q=paintProgress(t,moment,next);
+  const colorOffset=pink?1-paintProgress(t,3080,3310)+paintProgress(t,5600,PAINTER_CYCLE):0;
+  return [angle+(b-angle)*q,x+(nx-x)*q-10*colorOffset,y+(ny-y)*q+5*colorOffset];
+}
+function painterTip([angle,x,y]){
+  const rad=angle*Math.PI/180;
+  return [455+x+133*Math.cos(rad)+58*Math.sin(rad),452+y+133*Math.sin(rad)-58*Math.cos(rad)];
+}
+function initPaintPaths(){
+  for(let layer=0;layer<2;layer++){
+    PAINTER_PASSES.forEach(([start,end],i)=>{
+      const path=Array.from({length:17},(_,k)=>painterTip(painterPose(start+(end-start)*k/16,layer===1)).map(n=>n.toFixed(2)).join(' '));
+      el('art-mark-path-'+(layer*3+i)).setAttribute('d','M'+path[0]+' L'+path.slice(1).join(' '));
+    });
+  }
+  painterPathsReady=true;
+}
+function paintPainterFrame(elapsed){
+  const t=elapsed%PAINTER_CYCLE, pink=elapsed>=PAINTER_CYCLE;
+  const [angle,x,y]=painterPose(t,pink);
+  el('art-brush-tip').setAttribute('transform','translate('+x.toFixed(2)+' '+y.toFixed(2)+') rotate('+angle.toFixed(2)+' 455 452)');
+  el('art-rear-handle-hide').setAttribute('opacity',paintProgress(angle,23,64).toFixed(3));
+  el('art-bristle-pink').setAttribute('opacity',paintProgress(elapsed,4380,4570).toFixed(3));
+  const gaze=paintProgress(t,3450,4250)*(1-paintProgress(t,4840,5550));
+  // The neck, paw and easel stay still. The muzzle and eyes tilt together.
+  el('art-palette-face').setAttribute('opacity',Math.min(1,gaze*2.5).toFixed(3));
+  el('art-palette-face').setAttribute('transform','translate(0 '+(3*gaze).toFixed(2)+') rotate('+(8.5*gaze).toFixed(2)+' 249 318)');
+  el('art-palette-eyes').setAttribute('opacity',gaze.toFixed(3));
+  el('art-near-iris').setAttribute('transform','translate('+(5*gaze).toFixed(2)+' '+(8*gaze).toFixed(2)+')');
+  el('art-far-iris').setAttribute('transform','translate('+(2*gaze).toFixed(2)+' '+(6*gaze).toFixed(2)+')');
+  for(let layer=0;layer<2;layer++) PAINTER_PASSES.forEach(([start,end],i)=>{
+    const remaining=1-paintProgress(elapsed-layer*PAINTER_CYCLE,start,end);
+    el('art-mark-'+(layer*3+i)).setAttribute('stroke-dashoffset',remaining.toFixed(4));
+  });
+}
+function startPainter(request){
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  if(!painterPathsReady)initPaintPaths();
+  paintPainterFrame(0);
+  let began=null;
+  const tick=now=>{
+    if(artRequest!==request||request.showingPose||el('art-painter').hidden){painterFrame=null;return;}
+    began??=now;
+    paintPainterFrame(now-began);
+    painterFrame=window.requestAnimationFrame(tick);
+  };
+  painterFrame=window.requestAnimationFrame(tick);
+}
+function stopPainter(){
+  if(painterFrame!==null)window.cancelAnimationFrame(painterFrame);
+  painterFrame=null;
+}
+let artCounter=0, artRequest=null, artResult=null, artSaving=false, artFailure=null;
+const artMessages={
+  testlink:'110원 전용 공유 링크 전체를 복사한 뒤 ‘테스트 링크 붙여넣기’를 눌러 주세요. 그림용 암호와는 달라요. (L1)',
+  testauth:'테스트 서버에 접속하지 못했어요. 공유 링크가 만료되었는지 확인해 주세요. (L2)',
+  testpost:'서버에는 연결됐지만 그림 요청이 거절됐어요. (L3)',
+  auth:'암호가 맞지 않아요.', limit:'요청이 제한됐어요. 사용 한도 또는 요청 빈도를 확인해 주세요. (429)',
+  safety:'이 문장으로는 그림을 만들 수 없어요. 다른 문장을 뽑아 주세요.',
+  invalid:'문장과 암호를 확인해 주세요.', timeout:'시간이 오래 걸려 중단했어요. 다시 시도해 주세요.',
+  busy:'이미 그림을 만들고 있어요.', image:'그림 데이터를 받지 못했어요.',
+  network:'네트워크를 확인한 뒤 다시 시도해 주세요.',
+  unavailable:'사실적인 그림은 지금 이용할 수 없어요. 기본 만화풍을 이용해 주세요.',
+  server:'그림 서비스에 연결하지 못했어요. 잠시 뒤에 다시 시도해 주세요.'
+};
+const artFeedback=message=>{el('art-status').textContent=message};
+function artPreviewFeedback(message){
+  const status=el('art-preview-status');
+  status.textContent=message;
+  status.hidden=!message;
+}
+const activeArtText=()=>el('art-example').checked?fireExample:sentence(1);
+const otherDogs=['Shiba Inu','Welsh Corgi','Toy Poodle','Golden Retriever','Dachshund','Beagle',
+  'Siberian Husky','Dalmatian','Labrador Retriever','Pomeranian','French Bulldog'];
+const otherAnimals=['a small bird','a squirrel','a hedgehog','a fox','a hamster'];
+function drawCompanion(random=Math.random){
+  const roll=Math.floor(random()*100);
+  if(roll<30)return 'a Chihuahua';
+  if(roll<55)return 'a rabbit';
+  if(roll<75)return 'a cat';
+  const pool=roll<90?otherDogs:otherAnimals;
+  const selected=pool[Math.floor(random()*pool.length)];
+  return roll<90?'a '+selected+' dog':selected;
+}
+const REALISTIC_COMEDY_DIRECTION='Candid slapstick photo: freeze a wild chain reaction. One stumble topples props into each other; people dive to catch them. One pet leaps, one gawks. Bright vivid colors, colorful clothes and props, bright lighting, natural skin tones; avoid dull brown or gray casts.';
+function comicScene(text,random=Math.random,mode='cartoon'){
+  const first=drawCompanion(random);
+  const pool=['a Chihuahua','a rabbit','a cat',...otherDogs.map(breed=>'a '+breed+' dog'),...otherAnimals].filter(pet=>pet!==first);
+  const second=pool[Math.floor(random()*pool.length)];
+  const style=mode==='realistic'?'\n'+REALISTIC_COMEDY_DIRECTION:'';
+  const pair='Exactly two visible pets: '+first+' on the left and '+second+' on the right. Show both full bodies clearly, reacting to the action.';
+  return text+'\n'+pair+style+'\n'+'Flying dentures leave bare gums; flying wigs leave bare scalps. Never duplicate displaced objects.';
+}
+
+function clearArt(){
+  if(artResult)URL.revokeObjectURL(artResult.url);
+  artResult=null;artSaving=false;artFailure=null;
+  const resultImage=el('art-img');
+  resultImage.onload=null;resultImage.onerror=null;
+  resultImage.removeAttribute('src');el('art-done').hidden=true;el('art-result').hidden=true;
+  artFeedback('');
+}
+function showArtResult(request){
+  if(artRequest!==request)return;
+  const {url,token,text}=request;
+  artResult={url,token};
+  el('art-caption').textContent=text;
+  el('art-result').hidden=false;
+  artFeedback('그림이 완성됐어요.');artRequest=null;syncArt();
+  el('art-img').scrollIntoView({block:'center',behavior:'instant'});
+}
+function revealArtIfReady(request){
+  if(artRequest!==request||!request.imageLoaded||request.showingPose)return;
+  if(request.mode==='realistic'&&!request.teaserElapsed)return;
+  clearTimeout(artWaitTimer);
+  request.showingPose=true;
+  syncArt();
+  const pose=el('art-done').querySelector('img');
+  pose.style.opacity='1';
+  artWaitTimer=setTimeout(()=>{
+    let start;
+    function fade(now){
+      if(artRequest!==request)return;
+      if(start===undefined)start=now;
+      const progress=Math.min(1,(now-start)/ART_POSE_FADE_MS);
+      pose.style.opacity=String(1-progress);
+      if(progress<1)window.requestAnimationFrame(fade);
+      else window.requestAnimationFrame(()=>showArtResult(request));
+    }
+    window.requestAnimationFrame(fade);
+  },ART_POSE_HOLD_MS);
+}
+function syncArt(){
+  const wait=el('art-wait');
+  const parts=el('art-wait-parts');
+  const wasWaiting=!wait.hidden&&!parts.hidden;
+  const showWait=!!artRequest&&artRequest.connected&&!artRequest.showingPose;
+  const showFailure=!!artFailure;
+  wait.hidden=!(showWait||showFailure);
+  parts.hidden=!showWait;
+  el('art-painter').hidden=wait.hidden;
+  el('art-wait-failure').hidden=!showFailure;
+  el('art-done').hidden=!artRequest?.showingPose;
+  if(!artRequest){clearTimeout(artWaitTimer);artWaitTimer=null;}
+  if(showWait&&!wasWaiting){
+    const request=artRequest;
+    const showPart=index=>{
+      if(artRequest!==request)return;
+      const teaser=index===labels.length;
+      el('art-wait-label').textContent=teaser?'':labels[index];
+      el('art-wait-value').textContent=teaser?ART_WAIT_TEASER:request.parts[index];
+      const finishTeaser=()=>{
+        artWaitTimer=null;
+        request.teaserElapsed=true;
+        revealArtIfReady(request);
+      };
+      if(!teaser) artWaitTimer=setTimeout(()=>showPart(index+1),ART_PART_MS);
+      else if(request.mode==='realistic') artWaitTimer=setTimeout(()=>{
+        if(artRequest!==request)return;
+        el('art-wait-value').textContent='잠깐만 기다려 주세요!';
+        artWaitTimer=setTimeout(finishTeaser,ART_FINAL_HINT_MS);
+      },ART_TEASER_MS-ART_FINAL_HINT_MS);
+      else artWaitTimer=setTimeout(finishTeaser,ART_TEASER_MS);
+    };
+    showPart(0);
+    startPainter(request);
+  }else if(!showWait&&wasWaiting){
+    stopPainter();
+    el('art-wait-label').textContent='';el('art-wait-value').textContent='';
+  }
+  const enabled=hasDrawn&&el('plan').value==='creators';
+  el('art-panel').hidden=!enabled;
+  el('art-generate').disabled=!enabled||activeRoll!==null||!!artRequest||typeof native?.startComic!=='function';
+  el('art-generate-realistic').disabled=el('art-generate').disabled;
+  el('art-example').disabled=!!artRequest;
+  const saved=!!artResult?.saved;
+  el('art-save').hidden=saved;
+  el('art-save').disabled=!artResult||artSaving;
+  el('art-open').hidden=!saved;
+  el('art-open').disabled=artSaving;
+  el('art-save-file').hidden=!artResult?.offerFile;
+  el('art-save-file').disabled=!artResult||artSaving;
+}
+function startArt(mode){
+  if(artRequest||activeRoll||!hasDrawn||el('plan').value!=='creators'||typeof native?.startComic!=='function')return;
+  const field=el(mode==='realistic'?'art-test-link':'art-code');
+  let code=field.value.trim();
+  if(mode==='realistic'){
+    code=native.checkPreviewLink(code);
+    if(!code){artPreviewFeedback(artMessages.testlink);return}
+    field.value=code;
+    artPreviewFeedback('');
+  }
+  if(!code){artFeedback('일본어판에서 쓰는 그림용 암호를 입력해 주세요.');field.focus();return}
+  clearArt();
+  const token='g'+(++artCounter), text=activeArtText();
+  const example=el('art-example').checked;
+  const parts=example
+    ? ['불을 끄고 돌아오던 소방관이','언덕길에서','동행은 나오지 않아요','소방차를 몰고 언덕길을 내려가다가','맨홀에 쏙 빠졌다.']
+    : ids.map((id,i)=>data[i][id][1]);
+  artRequest={token,text,parts,mode,connected:mode!=='realistic'};
+  artFeedback('');
+  syncArt();
+  try{native.startComic(token,comicScene(text,Math.random,mode),code,mode)}
+  catch{window.comicError(token,'network')}
+}
+el('art-generate').onclick=()=>startArt('cartoon');
+el('art-generate-realistic').onclick=()=>startArt('realistic');
+el('art-paste-preview').onclick=()=>native?.pastePreviewLink?.();
+el('art-test-link').oninput=()=>artPreviewFeedback('');
+window.comicPaste=(_,link)=>{
+  if(link){el('art-test-link').value=link;artPreviewFeedback('110원 테스트 링크를 넣었어요.');}
+  else artPreviewFeedback(artMessages.testlink);
+};
+window.comicConnected=(token)=>{
+  if(artRequest?.token!==token||artRequest.connected)return;
+  artRequest.connected=true;artFeedback('');syncArt();
+};
+window.comicError=(token,reason)=>{
+  if(artRequest?.token!==token)return;
+  const keepPainter=artRequest.connected&&!artRequest.showingPose;
+  const message=Object.hasOwn(artMessages,reason)?artMessages[reason]:artMessages.server;
+  if(artRequest.decoding){el('art-img').onload=null;el('art-img').onerror=null;el('art-img').removeAttribute('src');if(artRequest.url)URL.revokeObjectURL(artRequest.url)}
+  artRequest=null;artFailure=keepPainter?message:null;
+  el('art-failure-reason').textContent=artFailure||'';
+  artFeedback(keepPainter?'':message);syncArt();
+};
+el('art-failure-dismiss').onclick=()=>{
+  artFailure=null;el('art-failure-reason').textContent='';syncArt();
+};
+window.comicReady=(token,chunkCount)=>{
+  if(artRequest?.token!==token||artRequest.decoding)return;
+  const request=artRequest;
+  request.decoding=true;
+  try{
+    const count=Number(chunkCount);
+    if(!Number.isInteger(count)||count<1||count>219)throw Error();
+    const buffers=[];
+    for(let i=0;i<count;i++){
+      const chunk=native.comicChunk(token,i);
+      if(!chunk)throw Error();
+      const bin=atob(chunk);
+      buffers.push(Uint8Array.from(bin,c=>c.charCodeAt(0)));
+    }
+    const url=URL.createObjectURL(new Blob(buffers,{type:'image/jpeg'}));
+    request.url=url;
+    const image=el('art-img');
+    image.onload=()=>{
+      if(artRequest?.token!==token){URL.revokeObjectURL(url);return}
+      image.onload=null;image.onerror=null;
+      request.imageLoaded=true;
+      revealArtIfReady(request);
+    };
+    image.onerror=()=>{
+      if(artRequest?.token!==token){URL.revokeObjectURL(url);return}
+      window.comicError(token,'image');
+    };
+    image.src=url;
+  }catch{window.comicError(token,'image')}
+};
+function saveArt(chooseFile){
+  if(!artResult||artSaving)return;
+  const {token}=artResult;
+  artSaving=true;artFeedback('그림을 저장하고 있어요.');syncArt();
+  try{native.saveComic(token,chooseFile)}catch{window.comicSaved(token,'error')}
+}
+el('art-save').onclick=()=>saveArt(false);
+el('art-save-file').onclick=()=>saveArt(true);
+el('art-open').onclick=()=>{
+  if(!artResult?.saved||artSaving)return;
+  try{native.openComic(artResult.token)}catch{window.comicOpenStatus(artResult.token,'error')}
+};
+window.comicOpenStatus=(token,result)=>{
+  if(artResult?.token!==token)return;
+  if(result==='error')artFeedback('저장한 그림을 열 수 없어요. 위에서 완성된 그림을 볼 수 있어요.');
+  if(result==='viewer')artFeedback('Google 포토 대신 기기의 사진 앱에서 열었어요.');
+};
+window.comicSaved=(token,result)=>{
+  if(artResult?.token!==token)return;
+  artSaving=false;
+  if(result==='photos'||result==='file'){artResult.saved=true;artResult.offerFile=false;}
+  if(result==='photos-error'||result==='error')artResult.offerFile=true;
+  artFeedback(result==='photos'||result==='file'?'저장했어요. ‘Google 포토에서 보기’를 눌러 바로 열 수 있어요.':
+    result==='cancel'?'저장을 취소했어요.':
+    result==='busy'?'이미 그림을 저장하고 있어요.':
+    '저장하지 못했어요. ‘다른 위치에 저장’을 눌러 다시 시도해 주세요.');
+  syncArt();
+};
+el('welcome-start').onclick=()=>{el('welcome').hidden=true;el('game-main').hidden=false;el('roll').focus();};
+restoreScreen();
+updatePlan();
+render();
+</script></body></html>
