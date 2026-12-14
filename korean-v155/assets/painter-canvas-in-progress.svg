@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 736 784">
+  <defs>
+    <path id="canvas-plane" d="M501 131.5 738 77.5V535L415 507.5Z"/>
+    <clipPath id="canvas-edge"><use href="#canvas-plane"/></clipPath>
+    <linearGradient id="linen" gradientUnits="userSpaceOnUse" x1="480" y1="150" x2="670" y2="550">
+      <stop stop-color="#eedbbc"/>
+      <stop offset=".53" stop-color="#e2c8a1"/>
+      <stop offset="1" stop-color="#c9a477"/>
+    </linearGradient>
+    <pattern id="weave" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="skewX(-13)">
+      <path d="M.5 0v5M0 .5h5" stroke="#87603e" stroke-width=".65" opacity=".26"/>
+      <path d="M2.5 0v5M0 2.5h5" stroke="#fff0d7" stroke-width=".75" opacity=".57"/>
+    </pattern>
+    <filter id="scumble" x="401" y="69" width="365" height="485" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feTurbulence baseFrequency=".09 .17" numOctaves="3" seed="21" result="grain"/>
+      <feDisplacementMap in="SourceGraphic" in2="grain" scale="18" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+  <g clip-path="url(#canvas-edge)">
+    <use href="#canvas-plane" fill="url(#linen)"/>
+    <use href="#canvas-plane" fill="url(#weave)" opacity=".42"/>
+    <!-- An underpainting: incomplete swaths with no figure or readable subject. -->
+    <g filter="url(#scumble)">
+      <path fill="#a7b5ae" opacity=".79" d="M487 174Q529 156 581 153C626 151 679 120 725 113L720 149C682 169 629 198 574 194Q517 192 479 207Z"/>
+      <path fill="#548aa4" opacity=".88" d="M477 236C513 208 535 223 565 208S631 182 672 187L654 211Q604 221 576 246Q520 250 469 273Z"/>
+      <path fill="#376287" opacity=".73" d="M469 267Q498 250 541 243L527 266Q501 280 461 292Z"/>
+      <path fill="#91b6c4" opacity=".65" d="M532 222Q562 207 604 201L591 216Q562 229 530 236Z"/>
+      <path fill="#c98348" opacity=".85" d="M738 206Q700 207 674 235L638 266Q681 244 737 249Z"/>
+      <path fill="#e2a34f" opacity=".8" d="M737 221Q703 230 686 245Q668 251 649 271L675 272L738 249Z"/>
+      <path fill="#a7593f" opacity=".59" d="M737 245Q708 258 667 273L689 278L737 269Z"/>
+      <path fill="#b56474" opacity=".77" d="M440 375C479 355 520 351 550 329L581 314Q544 355 516 365L482 390L436 402Z"/>
+      <path fill="#8c526c" opacity=".68" d="M439 394Q485 371 514 372L484 395Q463 405 434 411Z"/>
+      <path fill="#b8a05f" opacity=".65" d="M736 416Q705 426 672 455Q636 476 600 482L632 495Q695 485 738 456Z"/>
+      <path fill="#78927d" opacity=".8" d="M739 451Q714 459 680 477Q634 497 586 503L626 511Q674 509 718 490L738 487Z"/>
+      <path fill="#646c82" opacity=".66" d="M445 517Q476 486 532 475L557 479Q533 489 506 499L482 524Z"/>
+      <g fill="none" stroke-linecap="round">
+        <path stroke="#d2dfd2" stroke-width="8" opacity=".66" d="M519 176Q551 170 580 170T648 151M505 188l42-9M653 152l47-18"/>
+        <path stroke="#c9d8c7" stroke-width="5" opacity=".56" d="M491 228q43-8 84-25m-94 51 42-17"/>
+        <path stroke="#e7c476" stroke-width="9" opacity=".71" d="M682 242l40-17m-29 32 44-17"/>
+        <path stroke="#e59691" stroke-width="7" opacity=".69" d="M467 371q23-8 57-20"/>
+        <path stroke="#b6bb86" stroke-width="8" opacity=".74" d="M663 478q35-10 58-23"/>
+        <path stroke="#a26946" stroke-width="2.2" opacity=".72" d="M530 292l46-11m54 22 28-15m-74 163 30-12m-65 24 29-11"/>
+      </g>
+    </g>
+    <use href="#canvas-plane" fill="url(#weave)" opacity=".24"/>
+    <path d="M501 131.5 738 77.5M501 132 415 507.5" stroke="#f0dfbf" stroke-width="5" opacity=".84" fill="none"/>
+    <path d="M415 507.5 738 535" stroke="#99734d" stroke-width="3" opacity=".72"/>
+  </g>
+</svg>
