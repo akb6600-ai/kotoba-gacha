@@ -348,8 +348,26 @@ function finishRoll(roll){
   el('listen').disabled=false;
   for(const box of el('cards').children)box.querySelector('button').disabled=remaining===0;
 }
+let effectAudio;
+function gachaFeedback(){
+  try{navigator.vibrate?.(45)}catch{}
+  try{
+    const C=window.AudioContext||window.webkitAudioContext;
+    if(!C)return;
+    effectAudio=effectAudio||new C();
+    const c=effectAudio;
+    c.resume();
+    const n=c.createBuffer(1,Math.ceil(c.sampleRate*.09),c.sampleRate);
+    const d=n.getChannelData(0);
+    for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(c.sampleRate*.014));
+    const src=c.createBufferSource(),filter=c.createBiquadFilter(),gain=c.createGain();
+    src.buffer=n;filter.type='bandpass';filter.frequency.value=1800;filter.Q.value=.65;gain.gain.value=.65;
+    src.connect(filter);filter.connect(gain);gain.connect(c.destination);src.start();
+  }catch{}
+}
 function playRoll(){
   if(activeRoll)return;
+  gachaFeedback();
   const next=reroll(ids);
   if(!next){sayStatus('문장을 뽑지 못했어요. 다시 눌러 주세요.');return;}
   cancelAutoRead();stop();sayStatus('');
