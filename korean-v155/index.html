@@ -362,7 +362,7 @@ function gachaFeedback(){
     for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(0.65*Math.exp(-i/(c.sampleRate*.018))+0.45*Math.exp(-i/(c.sampleRate*.24)));
     const src=c.createBufferSource(),filter=c.createBiquadFilter(),gain=c.createGain();
     src.buffer=n;filter.type='bandpass';filter.frequency.value=2600;filter.Q.value=1.1;gain.gain.value=.65;
-    src.connect(filter);filter.connect(gain);gain.connect(c.destination);src.start();
+    src.connect(filter);filter.connect(gain);gain.connect(c.destination);/* Snap temporarily muted for kick audition. */
     const kick=c.createOscillator(),kg=c.createGain(),t=c.currentTime;
     kick.type='sine';kick.frequency.setValueAtTime(150,t);kick.frequency.setValueAtTime(150,t+.1);kick.frequency.exponentialRampToValueAtTime(50,t+.35);
     kg.gain.setValueAtTime(.98,t);kg.gain.setValueAtTime(.8,t+.1);kg.gain.exponentialRampToValueAtTime(.001,t+.4);
