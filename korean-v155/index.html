@@ -494,7 +494,7 @@ el('self-test').onclick=()=>{
   const {pass,total}=runRestrictionTests();
   el('self-test-result').textContent=pass===total?'合格 '+pass+'／'+total+' 項目':'合格 '+pass+'／'+total+' 項目。失敗した項目があります。';
 };
-el('listen').onclick=()=>{if(hasDrawn&&!activeRoll){cancelAutoRead();stop();startTicker();autoReadTimer=setTimeout(()=>{autoReadTimer=null;if(!document.hidden)speak();},3000);}};
+el('listen').onclick=()=>{if(hasDrawn&&!activeRoll){cancelAutoRead();stop();startTicker();autoReadTimer=setTimeout(()=>{autoReadTimer=null;if(!document.hidden)speak();},2000);}};
 el('translate').onclick=()=>{if(hasDrawn){setTranslation(!translationEnabled);saveScreen();}};
 el('plan').onchange=()=>{stop();sayStatus('');updatePlan();saveScreen()};
 el('voice').onchange=()=>{chosenRole=el('voice').value;saveScreen()};
