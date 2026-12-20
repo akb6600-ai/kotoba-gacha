@@ -1,0 +1,60 @@
+name: Restore gacha sound
+on:
+  push:
+    branches: [ios-test-price-11yen]
+    paths: ['.github/workflows/restore-gacha-sound.yml']
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PY'
+          import json,pathlib
+          f=pathlib.Path('index.html')
+          s=f.read_text()
+          a=s.index('const pages=')+12
+          b=s.rindex('};\n(function')+1
+          pages=json.loads(s[a:b])
+          for k,v in pages.items():
+              start=v.index('window.gengoroPlayRegisterSound=function(){window.gengoroStopRegisterSound();')
+              end=v.index('\n button.onclick=',start)
+              replacement="""window.gengoroPlayRegisterSound=function(){
+              window.gengoroStopRegisterSound();if(!enabled)return;
+              function fallback(){
+                try{
+                  var C=window.AudioContext||window.webkitAudioContext;
+                  if(!context&&C)context=new C();
+                  if(!context)return;
+                  var t=context.currentTime,o=context.createOscillator(),g=context.createGain();
+                  o.type='triangle';o.frequency.setValueAtTime(115,t);
+                  g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.001,t+.13);
+                  o.connect(g);g.connect(context.destination);o.start(t);o.stop(t+.14);
+                }catch(e){}
+              }
+              try{
+                if(context&&buffer&&context.state==='running'){
+                  source=context.createBufferSource();source.buffer=buffer;
+                  var gain=context.createGain();gain.gain.value=.48;
+                  source.connect(gain);gain.connect(context.destination);source.start();return;
+                }
+                if(context&&context.state!=='running')context.resume().catch(function(){});
+                var play=audio.play();if(play&&play.catch)play.catch(fallback);
+              }catch(e){fallback();}
+              };"""
+              pages[k]=v[:start]+replacement+v[end:]
+          encoded=json.dumps(pages,ensure_ascii=False,separators=(',',':')).replace('</','<\\/')
+          assert json.loads(encoded)==pages
+          f.write_text(s[:a]+encoded+s[b:])
+          pathlib.Path('/tmp/outer.js').write_text('const pages='+encoded+';')
+          pathlib.Path('/tmp/sound.js').write_text(replacement)
+          PY
+          node --check /tmp/outer.js
+          node --check /tmp/sound.js
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add index.html
+          git commit -m "Restore gacha audio fallback"
+          git push
