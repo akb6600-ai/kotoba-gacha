@@ -1,0 +1,34 @@
+name: Adjust marquee speed
+on:
+  push:
+    branches: [ios-test-price-11yen]
+    paths: ['.github/workflows/adjust-marquee-speed.yml']
+permissions:
+  contents: write
+jobs:
+  repair:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PY'
+          import json,pathlib
+          p=pathlib.Path('index.html')
+          c=p.read_text()
+          a=c.index('const pages=')+12
+          b=c.rindex('};\n(function')+1
+          pages=json.loads(c[a:b])
+          for k in ('standard','premium','creator'):
+              old='delta*(2/20)' if k=='standard' else 'delta*(2/18)'
+              assert pages[k].count(old)==1
+              pages[k]=pages[k].replace(old,old.replace('2/','2.3/'))
+          fixed=c[:a]+json.dumps(pages,ensure_ascii=False).replace('</','<\\/')+c[b:]
+          p.write_text(fixed)
+          pathlib.Path('/tmp/check.js').write_text(fixed.split('<script>',1)[1].rsplit('</script>',1)[0])
+          PY
+          node --check /tmp/check.js
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html
+          git commit -m 'Increase marquee speed by 15 percent'
+          git push origin HEAD:ios-test-price-11yen
