@@ -1,0 +1,35 @@
+name: Reading refinements
+on:
+  push:
+    branches: [ios-test-price-11yen]
+    paths: ['.github/workflows/reading-refinements.yml']
+permissions:
+  contents: write
+jobs:
+  repair:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PY'
+          import json,pathlib
+          p=pathlib.Path('index.html')
+          c=p.read_text()
+          a=c.index('const pages=')+12
+          b=c.rindex('};\n(function')+1
+          pages=json.loads(c[a:b])
+          extra=".replace(/パンストを被った会長/g, \"パンストをかぶったかいちょう\")\n.replace(/パンストをかぶった会長/g, \"パンストをかぶったかいちょう\")\n.replace(/パンストかぶった会長/g, \"パンストかぶったかいちょう\")\n.replace(/満員/g, \"まんいん\")\n.replace(/渋谷109/g, \"しぶやイチマルキュー\")\n.replace(/仁王像/g, \"におうぞう\")\n.replace(/御曹司/g, \"おんぞうし\")\n.replace(/白金台/g, \"しろかねだい\")\n.replace(/二重橋/g, \"にじゅうばし\")\n.replace(/金刀比羅宮/g, \"ことひらぐう\")\n.replace(/清水寺/g, \"きよみずでら\")\n.replace(/首里城/g, \"しゅりじょう\")\n.replace(/神社の境内/g, \"じんじゃのけいだい\")\n.replace(/数珠/g, \"じゅず\")\n.replace(/棺桶/g, \"かんおけ\")\n.replace(/小判/g, \"こばん\")\n.replace(/蛇口/g, \"じゃぐち\")\n.replace(/道頓堀/g, \"どうとんぼり\")\n.replace(/雷門/g, \"かみなりもん\")\n.replace(/天守閣/g, \"てんしゅかく\")\n.replace(/白衣姿/g, \"はくいすがた\")\n.replace(/振袖/g, \"ふりそで\")\n.replace(/社長令嬢/g, \"しゃちょうれいじょう\")\n.replace(/慰謝料/g, \"いしゃりょう\")\n.replace(/舟盛り/g, \"ふなもり\")\n.replace(/露店/g, \"ろてん\")\n.replace(/女湯/g, \"おんなゆ\")\n.replace(/国民栄誉賞/g, \"こくみんえいよしょう\")\n.replace(/鐘つき堂/g, \"かねつきどう\")\n.replace(/美人CA/g, \"びじんシーエー\")\n.replace(/NHK/g, \"エヌエイチケー\")\n.replace(/住職/g, \"じゅうしょく\")\n.replace(/留置場/g, \"りゅうちじょう\")\n.replace(/大谷翔平/g, \"おおたにしょうへい\")\n.replace(/ニッカウヰスキー/g, \"ニッカウイスキー\")"
+          for k,s in pages.items():
+              anchor='.replace(/急いで/g, "いそいで");'
+              assert s.count(anchor)==1
+              pages[k]=s.replace(anchor,anchor[:-1]+'\n'+extra+';')
+          fixed=c[:a]+json.dumps(pages,ensure_ascii=False).replace('</','<\\/')+c[b:]
+          p.write_text(fixed)
+          pathlib.Path('/tmp/check.js').write_text(fixed.split('<script>',1)[1].rsplit('</script>',1)[0])
+          PY
+          node --check /tmp/check.js
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html
+          git commit -m 'Refine Japanese narration readings'
+          git push origin HEAD:ios-test-price-11yen
