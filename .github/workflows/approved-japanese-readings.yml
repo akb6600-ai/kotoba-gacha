@@ -1,0 +1,36 @@
+name: Approved Japanese readings
+on:
+  push:
+    branches: [ios-test-price-11yen]
+    paths: ['.github/workflows/approved-japanese-readings.yml']
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PY'
+          import json, pathlib
+          f=pathlib.Path('index.html')
+          s=f.read_text()
+          a=s.index('const pages=')+len('const pages=')
+          b=s.rindex('};\n(function')+1
+          pages=json.loads(s[a:b])
+          for k,v in pages.items():
+              old='.replace(/渋谷109/g, "しぶやイチマルキュー")'
+              assert v.count(old)==1, k
+              v=v.replace(old,'.replace(/渋谷109/g, "しぶやマルキュウ")\n.replace(/ベテラン刑事は/g, "ベテランデカは")\n.replace(/翌日からお寺で修行することになった/g, "あしたからおてらでしゅぎょうすることになった")')
+              pages[k]=v
+          encoded=json.dumps(pages,ensure_ascii=False,separators=(',',':')).replace('</','<\\/')
+          assert json.loads(encoded)==pages
+          f.write_text(s[:a]+encoded+s[b:])
+          pathlib.Path('/tmp/outer.js').write_text('const pages='+encoded+';')
+          PY
+          node --check /tmp/outer.js
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add index.html
+          git commit -m "Apply three approved Japanese speech readings"
+          git push
