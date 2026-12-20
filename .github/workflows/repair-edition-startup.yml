@@ -1,0 +1,52 @@
+name: Repair edition startup
+on:
+  push:
+    branches: [ios-test-price-11yen]
+    paths: ['.github/workflows/repair-edition-startup.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  repair:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ios-test-price-11yen
+      - name: Repair and validate
+        run: |
+          python3 - <<'PY'
+          import json, pathlib
+          p=pathlib.Path('index.html')
+          c=p.read_text()
+          a=c.index('const pages=')+12
+          b=c.rindex('};\n(function')+1
+          q=esc=False
+          out=[]
+          n=0
+          for ch in c[a:b]:
+              if q and not esc and ord(ch)<32:
+                  out.append(json.dumps(ch)[1:-1])
+                  n+=1
+                  continue
+              out.append(ch)
+              if esc: esc=False; continue
+              if q and ch=='\\': esc=True; continue
+              if ch=='"': q=not q
+          fixed=''.join(out)
+          assert set(json.loads(fixed))=={'standard','premium','creator'}
+          assert n in (0,6), n
+          p.write_text(c[:a]+fixed+c[b:])
+          pathlib.Path('/tmp/gengoro-check.js').write_text((c[:a]+fixed+c[b:]).split('<script>',1)[1].rsplit('</script>',1)[0])
+          print('Repaired',n)
+          PY
+          node --check /tmp/gengoro-check.js
+      - name: Commit repair
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html
+          if ! git diff --cached --quiet; then
+            git commit -m 'Repair unescaped startup line breaks'
+            git push origin HEAD:ios-test-price-11yen
+          fi
