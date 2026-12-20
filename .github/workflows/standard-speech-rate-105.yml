@@ -1,0 +1,33 @@
+name: Standard speech rate 1.05
+on:
+  push:
+    branches: [ios-test-price-11yen]
+    paths: ['.github/workflows/standard-speech-rate-105.yml']
+permissions:
+  contents: write
+jobs:
+  repair:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PY'
+          import json,pathlib
+          p=pathlib.Path('index.html')
+          c=p.read_text()
+          a=c.index('const pages=')+12
+          b=c.rindex('};\n(function')+1
+          pages=json.loads(c[a:b])
+          s=pages['standard']
+          assert s.count('.rate = 0.86')==1
+          pages['standard']=s.replace('.rate = 0.86','.rate = 1.05')
+          fixed=c[:a]+json.dumps(pages,ensure_ascii=False).replace('</','<\\/')+c[b:]
+          p.write_text(fixed)
+          pathlib.Path('/tmp/check.js').write_text(fixed.split('<script>',1)[1].rsplit('</script>',1)[0])
+          PY
+          node --check /tmp/check.js
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html
+          git commit -m 'Set standard speech rate to 1.05'
+          git push origin HEAD:ios-test-price-11yen
