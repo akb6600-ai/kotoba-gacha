@@ -1,0 +1,35 @@
+name: Refresh official words
+on:
+  push:
+    branches: [ios-test-price-11yen]
+    paths: ['.github/workflows/refresh-official-words.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Refresh saved word lists
+        run: |
+          python - <<'PY'
+          import re,json,pathlib
+          f=pathlib.Path('index.html')
+          s=f.read_text()
+          if 'v427-official-words' in s: raise SystemExit(0)
+          m=re.search(r'const pages=(\{.*?\});\s*\n',s,re.S)
+          p=json.loads(m[1])
+          for k,v in p.items():
+              pattern=r'\(function\(\)\{var previous=\{\};try\{previous=JSON\.parse\(officialPrior[\s\S]*?updateCounts\(\);\}\)\(\);'
+              replacement='(function(){var key=STORAGE+"-official-20261223";try{if(localStorage.getItem(key)==="1" && officialPrior){words=JSON.parse(officialPrior);updateCounts();return;}if(officialPrior)localStorage.setItem(STORAGE+"-before-official-20261223",officialPrior);}catch(e){} defs.forEach(function(d){words[d.key]=STARTERS[d.key].slice();});if(safeStore())try{localStorage.setItem(key,"1");}catch(e){}updateCounts();})();'
+              p[k],n=re.subn(pattern,lambda _:replacement,v)
+              assert n==1,k
+          encoded=json.dumps(p,ensure_ascii=False,separators=(',',':')).replace('</script','<\\/script')
+          f.write_text((s[:m.start(1)]+encoded+s[m.end(1):]).replace('v426-kuro-gyaru','v427-official-words'))
+          PY
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add index.html
+          git diff --cached --quiet || git commit -m "Refresh official word lists with backup"
+          git push
